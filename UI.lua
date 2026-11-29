@@ -4,6 +4,15 @@ local _, ns = ...
 local P = Polypode
 local L = ns.L
 
+-- Menu contextuel : celui de Polypode à la manette (P.ContextMenu, Polypode 2.35.0 : un menu de
+-- Blizzard ouvert par un addon y est bloqué), sinon celui de Blizzard.
+local function ContextMenu(owner, generator)
+	if P and P.ContextMenu then
+		return P.ContextMenu(owner, generator)
+	end
+	return MenuUtil.CreateContextMenu(owner, generator)
+end
+
 -- Infobulles : notions de clic en bleu (règle commune, P.ShowTooltip de Polypode 0.59.1), sinon
 -- affichage simple.
 local function ShowTooltip()
@@ -247,7 +256,7 @@ local function ShowSeasonDeleteMenu(button)
 		Notify(L["Aucun profil enregistré."])
 		return
 	end
-	MenuUtil.CreateContextMenu(button, function(_, root)
+	ContextMenu(button, function(_, root)
 		root:CreateTitle(L["Supprimer tous les profils de la saison"])
 		for _, group in ipairs(groups) do
 			root:CreateButton(SeasonLabel(group.season) .. Gray(" (" .. #group.ids .. ")"), function()
@@ -669,7 +678,7 @@ local function ShowNewMenu(owner, char)
 			description:SetScrollMode(maxHeight)
 		end
 	end
-	MenuUtil.CreateContextMenu(owner, function(_, root)
+	ContextMenu(owner, function(_, root)
 		Limit(root)
 		if char and char ~= P.GetCharKey() then
 			root:CreateTitle(L["Nouveau profil pour %s"]:format(CharName(char)))
@@ -793,7 +802,7 @@ local function ShowRowMenu(id)
 	if not profile or not (MenuUtil and MenuUtil.CreateContextMenu) then
 		return
 	end
-	MenuUtil.CreateContextMenu(frame, function(_, root)
+	ContextMenu(frame, function(_, root)
 		root:CreateTitle(profile.name)
 		root:CreateButton(L["Dupliquer"], function()
 			Duplicate(id)
