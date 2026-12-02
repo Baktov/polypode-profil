@@ -2121,8 +2121,12 @@ local function Build()
 				if button == "RightButton" then
 					ShowBackupMenu(data)
 				else
-					-- Repliée par défaut : false = dépliée.
-					Collapsed()[data.fold] = data.collapsed and false or nil
+					-- Repliée par défaut : false = dépliée (pas « x and false or nil », qui donne toujours nil).
+					if data.collapsed then
+						Collapsed()[data.fold] = false
+					else
+						Collapsed()[data.fold] = nil
+					end
 					ns.Refresh()
 				end
 			elseif data.header then

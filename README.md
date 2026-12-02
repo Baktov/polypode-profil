@@ -361,6 +361,8 @@ other language).*
 
 ## Version
 
+`3.13.1` : correctif : un clic sur une sauvegarde de la liste la déplie bien (elle restait repliée).
+
 `3.13.0` : **sauvegarde de plusieurs genres d'un coup** : bouton « Sauvegarde… », panneau de genres à cocher (cases retenues), sauvegarde datée regroupée dans la liste sous un nœud repliable ; clic droit : « Tout appliquer… » (options, raccourcis, discussion, titre, macros, barres, addons) et « Supprimer la sauvegarde ».
 
 `3.12.1` : avec Polypode 2.35, ses menus passent par le menu de Polypode dans l'**interface manette** de Blizzard : plus de « Polypode a été bloqué à cause d'une action qui n'est utilisable que par l'IU de Blizzard » à leur fermeture. À la souris, rien ne change.
