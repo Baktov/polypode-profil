@@ -122,6 +122,37 @@ saisons pendant lesquelles vos profils ont été enregistrés (avec leur nombre,
 pour les sauvegardes antérieures à la 1.9.0 et celles de WoW Forever). En choisir une supprime, après confirmation, tous
 les profils de cette saison, sur tous vos clients.
 
+### Sauvegarder plusieurs genres d'un coup
+
+Le bouton **Sauvegarde…** (en bas de l'éditeur) remplace l'éditeur par la liste des genres que l'on
+peut capturer en un clic, cochés ou non, en deux sections :
+
+- **Réglages de WoW** : barres d'action, options de WoW (toutes les catégories), raccourcis clavier,
+  fenêtres de discussion, liste des addons, titre, toutes les macros (cochés au départ), apparence
+  actuelle, disposition active du mode Édition, configuration active des talents ;
+- **Addons** : Simple Addon Manager (tous ses profils), ElvUI (profil actif et réglages du
+  personnage), EllesmereUI (export complet), profil actif de Details!, Naowh Forever, Baganator,
+  Chattynator, Platynator (bêta), configurations de la spécialisation dans TalentLoadoutManager.
+  Un addon qui n'est pas chargé est grisé.
+
+**Clic** sur une ligne : cocher / décocher ; **Tout cocher**, **Tout décocher**. Les cases sont
+retenues d'une fois sur l'autre. **Sauvegarder** capture les genres cochés chez votre personnage
+actuel et enregistre chaque chaîne comme un profil, tous réunis dans une sauvegarde datée,
+« Sauvegarde du 02/12/2026 14:30 ». Une boîte dit combien de profils sont enregistrés et ce qui
+n'a pas pu l'être (par exemple : talents, fenêtre des talents jamais ouverte). **Retour** revient à
+l'éditeur sans rien sauvegarder. Les ensembles d'équipement restent dans le menu **Nouveau**.
+
+Dans la liste, la sauvegarde est un **nœud repliable** sous le personnage (replié au départ, la
+plus récente en tête), suivi de ses profils. **Clic droit** sur la sauvegarde :
+
+- **Tout appliquer…** : après confirmation, applique d'un coup au personnage joué, dans l'ordre,
+  les options, les raccourcis, la discussion, le titre, les macros, les barres d'action, puis la
+  liste des addons (rechargement proposé ensuite). Un compte rendu donne le résultat de chaque
+  genre. Les autres profils de la sauvegarde (mode Édition, talents, addons, apparence)
+  s'appliquent un par un, par l'icône de leur ligne. Hors combat ;
+- **Supprimer la sauvegarde** : supprime, après confirmation, la sauvegarde et tous ses profils,
+  sur tous vos clients.
+
 ### Créer un profil
 
 Le bouton **Nouveau** (en bas de l'éditeur, ou clic droit sur un personnage de la liste) ouvre le
@@ -329,6 +360,8 @@ other language).*
 ---
 
 ## Version
+
+`3.13.0` : **sauvegarde de plusieurs genres d'un coup** : bouton « Sauvegarde… », panneau de genres à cocher (cases retenues), sauvegarde datée regroupée dans la liste sous un nœud repliable ; clic droit : « Tout appliquer… » (options, raccourcis, discussion, titre, macros, barres, addons) et « Supprimer la sauvegarde ».
 
 `3.12.1` : avec Polypode 2.35, ses menus passent par le menu de Polypode dans l'**interface manette** de Blizzard : plus de « Polypode a été bloqué à cause d'une action qui n'est utilisable que par l'IU de Blizzard » à leur fermeture. À la souris, rien ne change.
 `3.12.0` : avec Polypode 2.32, la **fusion de deux fiches** d'un même personnage range ses profils sous la fiche gardée (changement propagé aux autres clients).

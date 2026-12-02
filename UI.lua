@@ -45,6 +45,7 @@ local BUTTON_ROW = 28 -- hauteur réservée sous la liste pour cette rangée
 local frame, listPanel, editor, nameBox, textBox, deleteButton
 local saveButton, duplicateButton
 local collapseAllButton -- « Tout replier » / « Tout déplier » du cadre Personnages
+local backupPanel, backupList -- panneau « Sauvegarde », à la place de l'éditeur
 local selectedID -- profil ouvert dans l'éditeur (nil = nouveau)
 local editKind = ns.DEFAULT_KIND
 local editChar -- personnage sous lequel le profil en cours d'édition est rangé
@@ -281,11 +282,23 @@ StaticPopupDialogs["POLYPODE_PROFIL_DELETE"] = {
 	hideOnEscape = true,
 }
 
+-- Le panneau « Sauvegarde » prend la place de l'éditeur ; ouvrir ou créer un profil fait
+-- revenir l'éditeur.
+local function ShowEditor()
+	if backupPanel then
+		backupPanel:Hide()
+	end
+	if editor then
+		editor:Show()
+	end
+end
+
 local function Select(id)
-	if id == selectedID then
+	if id == selectedID and editor:IsShown() then
 		return
 	end
 	ConfirmDiscard(function()
+		ShowEditor()
 		Load(id)
 	end)
 end
@@ -336,6 +349,7 @@ local function Duplicate(id)
 	end
 	local char = P.GetCharKey()
 	ConfirmDiscard(function()
+		ShowEditor()
 		local name = profile.char == char and L["%s (copie)"]:format(profile.name) or profile.name
 		Load(nil, { name = name, kind = profile.kind, text = profile.text }, char)
 	end)
@@ -364,6 +378,7 @@ end
 -- profil ouvert, qui reste tel quel. Confirmation si l'éditeur a une modification non enregistrée.
 local function StartNew(kind, char, text, name)
 	ConfirmDiscard(function()
+		ShowEditor()
 		-- Genre à coller d'un addon : nom proposé « ElvUI — », à compléter.
 		local prefix = not name and NamePrefix(kind)
 		Load(nil, { name = prefix and (prefix .. NAME_SEPARATOR) or name, kind = kind, text = text }, char)
@@ -730,6 +745,54 @@ local function CharFoldKey(season, key)
 	return "C:" .. season .. "|" .. key
 end
 
+-- Sauvegarde : repliée par défaut (collapsed[clé] == false = dépliée).
+local function BackupFoldKey(backup)
+	return "B:" .. backup
+end
+
+local function IsBackupCollapsed(backup)
+	return Collapsed()[BackupFoldKey(backup)] ~= false
+end
+
+-- Profils d'un personnage dans une saison : d'abord ses sauvegardes (la plus récente en tête),
+-- chacune suivie de ses profils si elle est dépliée, puis ses profils hors sauvegarde.
+local function AddCharProfiles(items, key, entries)
+	local backups, order, loose = {}, {}, {}
+	for _, entry in ipairs(entries) do
+		local backup = entry.profile.backup
+		if backup then
+			if not backups[backup] then
+				backups[backup] = { backup = backup, name = entry.profile.backupName, entries = {}, latest = 0 }
+				order[#order + 1] = backups[backup]
+			end
+			local group = backups[backup]
+			table.insert(group.entries, entry)
+			group.latest = math.max(group.latest, tonumber(entry.profile.updated) or 0)
+		else
+			loose[#loose + 1] = entry
+		end
+	end
+	table.sort(order, function(a, b)
+		if a.latest ~= b.latest then
+			return a.latest > b.latest
+		end
+		return a.backup > b.backup
+	end)
+	for _, group in ipairs(order) do
+		local collapsed = IsBackupCollapsed(group.backup)
+		items[#items + 1] = { header = true, isBackup = true, backup = group.backup, name = group.name, char = key,
+			fold = BackupFoldKey(group.backup), count = #group.entries, entries = group.entries, collapsed = collapsed }
+		if not collapsed then
+			for _, entry in ipairs(group.entries) do
+				items[#items + 1] = { id = entry.id, profile = entry.profile, inBackup = true }
+			end
+		end
+	end
+	for _, entry in ipairs(loose) do
+		items[#items + 1] = entry
+	end
+end
+
 -- Arbre saison → personnage → profils. Saison d'un profil = profile.season, celle de son dernier
 -- enregistrement ("" = inconnue). Saison en cours d'abord, puis de la plus récente à la plus
 -- ancienne (dernier enregistrement), inconnue en dernier. Dans une saison : un en-tête par
@@ -777,9 +840,7 @@ local function BuildItems()
 				items[#items + 1] = { header = true, key = key, fold = fold, online = item.first,
 					count = #group.byChar[key], collapsed = collapsed[fold] or false }
 				if not collapsed[fold] then
-					for _, entry in ipairs(group.byChar[key]) do
-						items[#items + 1] = entry
-					end
+					AddCharProfiles(items, key, group.byChar[key])
 				end
 			end
 		end
@@ -834,6 +895,7 @@ end
 local ACTION_SIZE = 16
 -- Retraits de la liste : saison, personnage, profil (icône d'action puis texte).
 local SEASON_INDENT, CHAR_INDENT, PROFILE_INDENT = 4, 14, 24
+local BACKUP_PROFILE_INDENT = PROFILE_INDENT + 14 -- profil sous le nœud de sa sauvegarde
 local ShowReload -- boîte de rechargement, définie après ROW_ACTIONS
 local ROW_ACTIONS = {
 	transmog = {
@@ -1180,6 +1242,153 @@ StaticPopupDialogs["POLYPODE_PROFIL_APPLY"] = {
 	hideOnEscape = true,
 }
 
+-- SAUVEGARDES : nœud de la liste (clic droit) → tout appliquer, supprimer la sauvegarde.
+
+-- Compte rendu d'une sauvegarde ou d'une application (texte sur plusieurs lignes).
+StaticPopupDialogs["POLYPODE_PROFIL_REPORT"] = {
+	text = "%s",
+	button1 = OKAY,
+	timeout = 0,
+	whileDead = true,
+	hideOnEscape = true,
+}
+
+-- Genres appliqués par « Tout appliquer », dans cet ordre (les macros avant les barres, qui les
+-- retrouvent par leur nom ; les addons en dernier : rechargement proposé). Les autres genres
+-- d'une sauvegarde s'appliquent un par un, par l'icône de leur ligne.
+local BACKUP_APPLY_ORDER = { "options", "bindings", "chat", "title", "macro", "actionbars", "addons" }
+
+-- Profils applicables d'une sauvegarde, dans l'ordre d'application : { { id, profile }, ... }.
+local function BackupApplicable(entries)
+	local list = {}
+	for _, kind in ipairs(BACKUP_APPLY_ORDER) do
+		for _, entry in ipairs(entries) do
+			if ns.NormalizeKind(entry.profile.kind) == kind and ns.KindAvailable(kind) then
+				list[#list + 1] = entry
+			end
+		end
+	end
+	return list
+end
+
+-- Applique les profils de la liste au personnage joué ; compte rendu dans une boîte (ou dans
+-- la boîte de rechargement si la liste des addons a changé).
+local function ApplyBackup(list)
+	if InCombatLockdown() then
+		Notify(L["Impossible en combat."])
+		return
+	end
+	local lines, macrosDone, macroFailures, reload = {}, 0, {}, false
+	for _, entry in ipairs(list) do
+		local profile = ns.Get(entry.id)
+		local kind = profile and ns.NormalizeKind(profile.kind)
+		local action = kind and ROW_ACTIONS[kind]
+		if action then
+			local called, ok, message, followUp = pcall(action.run, profile)
+			if not called then
+				ok, message = nil, L["Erreur pendant l'application."]
+			end
+			if kind == "macro" then
+				if ok then
+					macrosDone = macrosDone + 1
+				else
+					macroFailures[#macroFailures + 1] = profile.name .. " : " .. tostring(message or "?")
+				end
+			else
+				local result = ok and (message or action.done or L["fait."]) or ("|cffff5555" .. tostring(message or "?") .. "|r")
+				lines[#lines + 1] = ns.KindLabel(kind) .. " : " .. result
+				reload = reload or (ok and followUp ~= nil)
+			end
+		end
+	end
+	if macrosDone > 0 or #macroFailures > 0 then
+		lines[#lines + 1] = L["Macros : %d ajoutée(s) ou mise(s) à jour."]:format(macrosDone)
+		for _, failure in ipairs(macroFailures) do
+			lines[#lines + 1] = "|cffff5555" .. failure .. "|r"
+		end
+	end
+	local summary = table.concat(lines, "\n")
+	if reload then
+		ShowReload(summary)
+	else
+		StaticPopup_Show("POLYPODE_PROFIL_REPORT", summary)
+	end
+end
+
+StaticPopupDialogs["POLYPODE_PROFIL_APPLY_BACKUP"] = {
+	text = L["%s\n\nAppliquer la sauvegarde « %s » ?"],
+	button1 = YES,
+	button2 = NO,
+	OnAccept = function(_, list)
+		ApplyBackup(list)
+	end,
+	timeout = 0,
+	whileDead = true,
+	hideOnEscape = true,
+}
+
+local function BackupName(data)
+	return data.name or L["Sauvegarde"]
+end
+
+local function AskApplyBackup(data)
+	local list = BackupApplicable(data.entries)
+	if #list == 0 then
+		Notify(L["Rien à appliquer d'un coup dans cette sauvegarde : passez par l'icône de chaque ligne."])
+		return
+	end
+	local kinds, seen, barsText = {}, {}, nil
+	for _, entry in ipairs(list) do
+		local kind = ns.NormalizeKind(entry.profile.kind)
+		if not seen[kind] then
+			seen[kind] = true
+			kinds[#kinds + 1] = ns.KindLabel(kind)
+		end
+		if kind == "actionbars" then
+			barsText = ns.ActionBarsConfirm(entry.profile.text)
+		end
+	end
+	local text = L["Le personnage joué reçoit, dans l'ordre : %s. Ses réglages actuels de ces genres sont remplacés."]
+		:format(table.concat(kinds, ", "))
+	if barsText then
+		text = text .. "\n\n" .. barsText
+	end
+	text = text .. "\n\n" .. Gray(L["Les autres profils de la sauvegarde s'appliquent un par un, par leur icône."])
+	StaticPopup_Show("POLYPODE_PROFIL_APPLY_BACKUP", text, BackupName(data), list)
+end
+
+StaticPopupDialogs["POLYPODE_PROFIL_DELETE_BACKUP"] = {
+	text = L["Supprimer la sauvegarde « %s » et ses %s profil(s) ?\n(sur tous vos clients)"],
+	button1 = DELETE or L["Supprimer"],
+	button2 = CANCEL,
+	OnAccept = function(_, entries)
+		for _, entry in ipairs(entries) do
+			ns.Delete(entry.id)
+		end
+		if selectedID and not ns.Get(selectedID) then
+			Load(nil)
+		end
+	end,
+	timeout = 0,
+	whileDead = true,
+	hideOnEscape = true,
+}
+
+local function ShowBackupMenu(data)
+	if not (MenuUtil and MenuUtil.CreateContextMenu) then
+		return
+	end
+	ContextMenu(frame, function(_, root)
+		root:CreateTitle(BackupName(data))
+		root:CreateButton(L["Tout appliquer…"], function()
+			AskApplyBackup(data)
+		end)
+		root:CreateButton(L["Supprimer la sauvegarde"], function()
+			StaticPopup_Show("POLYPODE_PROFIL_DELETE_BACKUP", BackupName(data), #data.entries, data.entries)
+		end)
+	end)
+end
+
 local function RowTooltip(data)
 	if data.isSeason then
 		return {
@@ -1187,6 +1396,25 @@ local function RowTooltip(data)
 			L["%d profil(s)"]:format(data.count),
 			Gray(L["Profils rangés selon la saison de leur dernier enregistrement."]),
 			data.collapsed and L["Clic gauche : déplier"] or L["Clic gauche : replier"],
+		}
+	end
+	if data.isBackup then
+		local kinds, seen = {}, {}
+		for _, entry in ipairs(data.entries) do
+			local kind = ns.NormalizeKind(entry.profile.kind)
+			if not seen[kind] then
+				seen[kind] = true
+				kinds[#kinds + 1] = ns.ColorByKind(kind, ns.KindLabel(kind))
+			end
+		end
+		return {
+			BackupName(data),
+			L["Personnage :"] .. " " .. CharName(data.char),
+			L["%d profil(s)"]:format(data.count),
+			table.concat(kinds, ", "),
+			" ",
+			Gray(data.collapsed and L["Clic gauche : déplier"] or L["Clic gauche : replier"]),
+			Gray(L["Clic droit : tout appliquer, supprimer la sauvegarde"]),
 		}
 	end
 	if data.header then
@@ -1335,6 +1563,177 @@ local function LayoutPanels()
 	listPanel:SetWidth(math.max(LIST_MIN_WIDTH, frame:GetWidth() * LIST_RATIO))
 end
 
+-- PANNEAU « SAUVEGARDE » ---------------------------------------------------------------------
+-- À la place de l'éditeur : une case par genre de ns.BACKUP_ITEMS (Sauvegarde.lua), en deux
+-- sections (réglages de WoW, addons ; addon non chargé grisé) ; cases retenues dans
+-- PolypodeProfilDB.backupSelection ; « Sauvegarder » capture et enregistre les genres cochés
+-- dans une nouvelle sauvegarde (ns.RunBackup), puis revient à la liste, sauvegarde dépliée.
+
+local CHECK_SIZE = 18
+
+local function BackupSelection()
+	PolypodeProfilDB = PolypodeProfilDB or {}
+	PolypodeProfilDB.backupSelection = PolypodeProfilDB.backupSelection or {}
+	return PolypodeProfilDB.backupSelection
+end
+
+local function IsChecked(item)
+	local value = BackupSelection()[item.key]
+	if value == nil then
+		return item.default or false
+	end
+	return value
+end
+
+local function BackupItems()
+	local items = {}
+	for _, section in ipairs({ { title = L["Réglages de WoW"], addon = false }, { title = L["Addons"], addon = true } }) do
+		items[#items + 1] = { title = section.title }
+		for _, item in ipairs(ns.BACKUP_ITEMS) do
+			if item.addon == section.addon then
+				items[#items + 1] = { item = item, available = ns.KindAvailable(item.kind), checked = IsChecked(item) }
+			end
+		end
+	end
+	return items
+end
+
+local function RefreshBackupPanel()
+	if backupPanel and backupPanel:IsShown() then
+		backupPanel.header:SetText(L["Nouvelle sauvegarde de %s"]:format(FormatChar(P.GetCharKey())))
+		P.SetListData(backupList, BackupItems())
+	end
+end
+
+local function SetAllChecked(checked)
+	local selection = BackupSelection()
+	for _, item in ipairs(ns.BACKUP_ITEMS) do
+		selection[item.key] = checked
+	end
+	RefreshBackupPanel()
+end
+
+-- Lance la sauvegarde ; compte rendu dans une boîte, puis retour à la liste (sauvegarde dépliée).
+local function RunBackupFromPanel()
+	ns.RunBackup(IsChecked, function(saved, failures, backup)
+		if not saved then
+			Notify(failures)
+			return
+		end
+		local lines = {}
+		if saved > 0 then
+			lines[1] = L["« %s » : %d profil(s) enregistré(s)."]:format(backup.name, saved)
+			local season = ns.CurrentSeason() or UNKNOWN_SEASON
+			local collapsed = Collapsed()
+			collapsed[SeasonFoldKey(season)] = nil
+			collapsed[CharFoldKey(season, P.GetCharKey())] = nil
+			collapsed[BackupFoldKey(backup.id)] = false
+			ShowEditor()
+			ns.Refresh()
+		else
+			lines[1] = L["Aucun profil enregistré."]
+		end
+		if #failures > 0 then
+			lines[#lines + 1] = " "
+			lines[#lines + 1] = L["Non sauvegardé :"]
+			for _, failure in ipairs(failures) do
+				lines[#lines + 1] = "|cffff5555" .. failure .. "|r"
+			end
+		end
+		StaticPopup_Show("POLYPODE_PROFIL_REPORT", table.concat(lines, "\n"))
+	end)
+end
+
+-- Ouvre le panneau à la place de l'éditeur (confirmation si l'éditeur a une modification).
+local function ShowBackupPanel()
+	ConfirmDiscard(function()
+		Load(nil)
+		editor:Hide()
+		backupPanel:Show()
+		RefreshBackupPanel()
+	end)
+end
+
+local function BuildBackupPanel()
+	backupPanel = P.CreatePanel(frame, "")
+	backupPanel:SetPoint("TOPLEFT", listPanel, "TOPRIGHT", 8, 0)
+	backupPanel:SetPoint("BOTTOMRIGHT", -12, 12)
+	backupPanel:Hide()
+
+	backupList = P.CreatePanel(backupPanel, L["Genres à sauvegarder"])
+	backupList:SetPoint("TOPLEFT", 8, -30)
+	backupList:SetPoint("BOTTOMRIGHT", -8, 40)
+	P.CreateScrollList(backupList, function(data)
+		if data.title then
+			return "|cffffd200" .. data.title .. "|r"
+		elseif not data.available then
+			return Gray(data.item.label) .. "  |cffff5555" .. L["non chargé sur ce personnage"] .. "|r"
+		end
+		return ns.ColorByKind(data.item.kind, data.item.label)
+	end, nil, {
+		onClick = function(data)
+			if data.item and data.available then
+				BackupSelection()[data.item.key] = not data.checked
+				RefreshBackupPanel()
+			end
+		end,
+		tooltip = function(data)
+			if not data.item then
+				return nil
+			end
+			local lines = { data.item.label }
+			if data.available then
+				lines[#lines + 1] = data.checked and L["Clic gauche : décocher"] or L["Clic gauche : cocher"]
+			else
+				lines[#lines + 1] = "|cffff5555" .. L["%s n'est pas chargé sur ce personnage."]:format(ns.KindLabel(data.item.kind)) .. "|r"
+			end
+			return lines
+		end,
+		-- Case à cocher dessinée devant le libellé ; lignes recyclées : recalculée à chaque affichage.
+		decorate = function(row, data)
+			if not row.check then
+				row.check = row:CreateTexture(nil, "ARTWORK")
+				row.check:SetSize(CHECK_SIZE, CHECK_SIZE)
+				row.check:SetPoint("LEFT", CHAR_INDENT, 0)
+				row.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Up")
+				row.checkMark = row:CreateTexture(nil, "OVERLAY")
+				row.checkMark:SetAllPoints(row.check)
+				row.checkMark:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+			end
+			if data.item then
+				row.check:Show()
+				row.check:SetAlpha(data.available and 1 or 0.35)
+				row.checkMark:SetShown(data.available and data.checked)
+				row.text:SetPoint("LEFT", CHAR_INDENT + CHECK_SIZE + 4, 0)
+			else
+				row.check:Hide()
+				row.checkMark:Hide()
+				row.text:SetPoint("LEFT", SEASON_INDENT, 0)
+			end
+		end,
+	})
+
+	local allButton = CreateButton(backupPanel, L["Tout cocher"], 100, function()
+		SetAllChecked(true)
+	end)
+	allButton:SetPoint("BOTTOMLEFT", 10, 10)
+	local noneButton = CreateButton(backupPanel, L["Tout décocher"], 100, function()
+		SetAllChecked(false)
+	end)
+	noneButton:SetPoint("LEFT", allButton, "RIGHT", 6, 0)
+
+	local runButton = CreateButton(backupPanel, L["Sauvegarder"], 110, RunBackupFromPanel)
+	runButton:SetPoint("BOTTOMRIGHT", -10, 10)
+	SetTooltip(runButton, L["Sauvegarder"],
+		L["Capture les genres cochés chez votre personnage actuel et les enregistre ensemble, datés, dans une "
+			.. "sauvegarde (un profil par chaîne, envoyé à vos autres clients). Les genres cochés sont retenus."])
+	local backButton = CreateButton(backupPanel, L["Retour"], 80, ShowEditor)
+	backButton:SetPoint("RIGHT", runButton, "LEFT", -6, 0)
+
+	P.SkinPanel(backupPanel)
+	P.SkinPanel(backupList)
+end
+
 local function BuildEditor()
 	editor = P.CreatePanel(frame, "")
 	editor:SetPoint("TOPLEFT", listPanel, "TOPRIGHT", 8, 0)
@@ -1386,6 +1785,15 @@ local function BuildEditor()
 	SetTooltip(saveButton, L["Enregistrer"],
 		L["Garde le nouveau profil (nom, genre, chaîne) sous le personnage affiché en haut à droite et l'envoie "
 			.. "à vos autres clients connectés. Un profil déjà enregistré ne se modifie pas : le dupliquer."])
+
+	local backupButton = CreateButton(editor, L["Sauvegarde…"], 100, function()
+		ShowBackupPanel()
+	end)
+	backupButton:SetPoint("LEFT", saveButton, "RIGHT", 6, 0)
+	SetTooltip(backupButton, L["Sauvegarde"],
+		L["Cochez plusieurs genres (barres, options, raccourcis, macros, addons...) et sauvegardez-les d'un coup, "
+			.. "datés, sous votre personnage actuel. La liste les regroupe ; Clic droit sur la sauvegarde : tout "
+			.. "appliquer, supprimer."])
 
 	local selectButton = CreateButton(editor, L["Tout sélectionner"], 120, SelectAll)
 	selectButton:SetPoint("BOTTOMRIGHT", -10, 10)
@@ -1675,6 +2083,12 @@ local function Build()
 		local collapsed = Collapsed()
 		if AllCollapsed() then
 			wipe(collapsed)
+			-- Sauvegardes repliées par défaut : dépliées aussi.
+			for _, item in ipairs(BuildItems()) do
+				if item.isBackup then
+					collapsed[item.fold] = false
+				end
+			end
 		else
 			for _, item in ipairs(BuildItems()) do
 				if item.isSeason then
@@ -1693,6 +2107,8 @@ local function Build()
 		local fold = data.header and ("|cffffd200" .. (data.collapsed and "+" or "-") .. "|r ")
 		if data.isSeason then
 			return fold .. "|cffffffff" .. SeasonLabel(data.season) .. "|r" .. Gray(" (" .. data.count .. ")")
+		elseif data.isBackup then
+			return fold .. "|cffffffff" .. BackupName(data) .. "|r" .. Gray(" (" .. data.count .. ")")
 		elseif data.header then
 			-- Personnage comme dans « Personnages disponibles », précédé du repli, suivi du nombre.
 			return fold .. FormatChar(data.key) .. Gray(" (" .. data.count .. ")")
@@ -1701,7 +2117,15 @@ local function Build()
 		return ns.ColorByKind(data.profile.kind, ns.KindLabel(data.profile.kind) .. " · " .. data.profile.name)
 	end, nil, {
 		onClick = function(data, button)
-			if data.header then
+			if data.isBackup then
+				if button == "RightButton" then
+					ShowBackupMenu(data)
+				else
+					-- Repliée par défaut : false = dépliée.
+					Collapsed()[data.fold] = data.collapsed and false or nil
+					ns.Refresh()
+				end
+			elseif data.header then
 				if button == "RightButton" then
 					if not data.isSeason then
 						ShowCharRowMenu(data.key)
@@ -1724,13 +2148,17 @@ local function Build()
 		-- Personnages en retrait sous leur saison, profils sous leur personnage (après la place de
 		-- l'icône d'action) ; lignes recyclées : retrait et icône recalculés à chaque affichage.
 		decorate = function(row, data)
-			row:SetAlpha((data.header and not data.isSeason and not data.online) and 0.55 or 1)
-			row.text:SetPoint("LEFT", data.isSeason and SEASON_INDENT or data.header and CHAR_INDENT
-				or (PROFILE_INDENT + ACTION_SIZE + 4), 0)
+			row:SetAlpha((data.header and not data.isSeason and not data.isBackup and not data.online) and 0.55 or 1)
+			-- Profil d'une sauvegarde : un cran plus à droite que son nœud.
+			local indent = data.inBackup and BACKUP_PROFILE_INDENT or PROFILE_INDENT
+			row.text:SetPoint("LEFT", data.isSeason and SEASON_INDENT or data.isBackup and PROFILE_INDENT
+				or data.header and CHAR_INDENT or (indent + ACTION_SIZE + 4), 0)
 			local action = not data.header and ROW_ACTIONS[ns.NormalizeKind(data.profile.kind)]
 			if action then
 				local button = ActionButton(row)
 				SetActionIcon(button, action, data.profile)
+				button:ClearAllPoints()
+				button:SetPoint("LEFT", indent, 0)
 				button:Show()
 			elseif row.actionButton then
 				row.actionButton:Hide()
@@ -1740,6 +2168,7 @@ local function Build()
 	listPanel.emptyText:SetText(L["Aucun profil enregistré."])
 
 	BuildEditor()
+	BuildBackupPanel()
 
 	-- Poignée de redimensionnement (coin bas-droit), taille gardée dans PolypodeProfilDB.window.
 	local grip = CreateFrame("Button", nil, frame)

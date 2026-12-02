@@ -114,6 +114,37 @@ The **Delete a season** button (under the character list, right of "Delete") lis
 during which your profiles were saved (with their count, "Unknown season" for saves older than
 1.9.0 and WoW Forever saves). Picking one deletes, after confirmation, every profile of that season, on all your clients.
 
+### Backing up several types at once
+
+The **Backup…** button (bottom of the editor) replaces the editor with the list of types that can
+be captured in one click, checked or not, in two sections:
+
+- **WoW settings**: action bars, WoW options (all categories), key bindings, chat windows, addon
+  list, title, all macros (checked at first), current appearance, active Edit Mode layout, active
+  talent loadout;
+- **Addons**: Simple Addon Manager (all its profiles), ElvUI (active profile and character
+  settings), EllesmereUI (full export), active profile of Details!, Naowh Forever, Baganator,
+  Chattynator, Platynator (beta), specialization loadouts in TalentLoadoutManager. An addon that
+  is not loaded is greyed out.
+
+**Click** a line: check / uncheck; **Check all**, **Uncheck all**. The boxes are remembered from
+one time to the next. **Back up** captures the checked types on your current character and saves
+each string as a profile, all grouped in a dated backup, "Backup of 12/02/2026 14:30". A box tells
+how many profiles were saved and what could not be (for example: talents, talent window never
+opened). **Back** returns to the editor without saving anything. Equipment sets stay in the
+**New** menu.
+
+In the list, the backup is a **collapsible node** under the character (collapsed at first, newest
+on top), followed by its profiles. **Right-click** on the backup:
+
+- **Apply all…**: after confirmation, applies at once to the current character, in order, the
+  options, key bindings, chat, title, macros, action bars, then the addon list (reload offered
+  afterwards). A report gives the result of each type. The other profiles of the backup (Edit
+  Mode, talents, addons, appearance) are applied one by one, with the icon of their line. Out of
+  combat;
+- **Delete the backup**: deletes, after confirmation, the backup and all its profiles, on all
+  your clients.
+
 ### Creating a profile
 
 The **New** button (bottom of the editor, or right-click on a character of the list) opens the

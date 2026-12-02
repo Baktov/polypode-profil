@@ -14,7 +14,8 @@ local L = ns.L
 -- Sauvegarde (fichier de compte, commune à tous les personnages) :
 --   PolypodeProfilDB.profiles[id] = { name, kind, text, char = clé du personnage auquel le profil
 --   est rangé (par défaut celui qui l'a créé ; la liste les regroupe par personnage), updated =
---   version, removed = true (pierre tombale : suppression propagée aux autres clients) }.
+--   version, removed = true (pierre tombale : suppression propagée aux autres clients),
+--   backup / backupName = id et nom de la sauvegarde dont il fait partie (Sauvegarde.lua) }.
 --   id = heure serveur + hasard, en hexadécimal ; version = heure serveur du dernier changement,
 --   strictement croissante (la plus récente l'emporte).
 --
@@ -210,8 +211,9 @@ local function NewID()
 end
 
 -- Crée (id nil) ou met à jour un profil, rangé sous le personnage char (défaut : le personnage
--- joué) ; renvoie son id, ou nil et la raison.
-function ns.Save(id, name, kind, text, char)
+-- joué) ; backup = { id, name } de la sauvegarde dont il fait partie (Sauvegarde.lua), ou nil.
+-- Renvoie son id, ou nil et la raison.
+function ns.Save(id, name, kind, text, char, backup)
 	if not store then
 		return nil, L["Données non chargées."]
 	end
@@ -232,6 +234,7 @@ function ns.Save(id, name, kind, text, char)
 	profile.char = char or profile.char or P.GetCharKey()
 	profile.name, profile.kind, profile.text = name, ns.NormalizeKind(kind), text
 	profile.season, profile.build = GameContext() -- saison et version du jeu de cette sauvegarde
+	profile.backup, profile.backupName = backup and backup.id or nil, backup and backup.name or nil
 	profile.updated = NextVersion(profile.updated)
 	SendProfile(id)
 	Changed()
@@ -667,6 +670,12 @@ function SendProfile(id, target)
 		P.WhisperOnline(string.format("PROFINFO:%s:%s:%d:%s:%s", token, id, version,
 			((profile.build or ""):gsub(":", "")), Encode(profile.season or "")), target)
 	end
+	-- Sauvegarde dont il fait partie : message à part aussi (PROFBACK, ignoré des versions
+	-- antérieures à 3.13.0).
+	if not profile.removed and profile.backup then
+		P.WhisperOnline(string.format("PROFBACK:%s:%s:%d:%s:%s", token, id, version, profile.backup,
+			Encode(profile.backupName or "")), target)
+	end
 end
 
 -- Envoie une liste « a,b,c » fragmentée : prefix .. morceau, sans couper un élément.
@@ -846,6 +855,19 @@ if P.RegisterMessageHandler then
 			profile.build = build ~= "" and build or nil
 			season = Decode(season or "")
 			profile.season = season ~= "" and season or nil
+			Changed()
+		end
+	end)
+	-- PROFBACK:token:id:version:sauvegarde:nom — sauvegarde dont fait partie un profil, appliquée
+	-- seulement à la version du profil qu'on détient.
+	P.RegisterMessageHandler("PROFBACK", function(rest)
+		local id, version, backup, name = strsplit(":", rest or "", 4)
+		local profile = store and id and store[id]
+		if profile and not profile.removed and tonumber(profile.updated) == tonumber(version)
+			and backup and backup:match("^%x+$") then
+			profile.backup = backup
+			name = Decode(name or "")
+			profile.backupName = name ~= "" and name or nil
 			Changed()
 		end
 	end)
