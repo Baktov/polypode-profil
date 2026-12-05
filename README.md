@@ -386,6 +386,8 @@ other language).*
 
 ## Version
 
+`3.16.3` : avertissement des addons tiers précédé de l'icône « attention » du jeu.
+
 `3.16.2` : addons tiers : avertissement en rouge, « Toujours moins bien que la gestion des profils de l'addon lui-même », en tête de leur sous-menu « Nouveau » et sous la section « Addons » du panneau de sauvegarde.
 
 `3.16.1` : WoW Forever : après une application qui demande un rechargement (réglages de Polypode, liste des addons), une fenêtre propose **Recharger** (bouton qui lance /reload) ou **Plus tard**, au lieu d'un simple message « Tapez /reload ».

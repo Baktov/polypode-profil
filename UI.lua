@@ -690,6 +690,13 @@ local function RedText(text)
 	return "|cffff5555" .. text .. "|r"
 end
 
+-- Icône « attention » du jeu (celle de l'alerte des fenêtres de dialogue), devant l'avertissement.
+local WARNING_ICON = "|TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:14:14|t "
+
+local function AddonWarningText()
+	return WARNING_ICON .. RedText(ADDON_WARNING)
+end
+
 -- Genres dont la capture recopie un format privé de l'addon (fragile) : « Capturer (bêta) ».
 local BETA_CAPTURE = { baganator = true, chattynator = true, platynator = true }
 
@@ -733,7 +740,7 @@ local function ShowNewMenu(owner, char)
 						local menu = root:CreateButton(MenuKindLabel(kind))
 					Limit(menu)
 						if kind.family == "addon" then
-							menu:CreateTitle(RedText(ADDON_WARNING))
+							menu:CreateTitle(AddonWarningText())
 							menu:CreateDivider()
 						end
 						-- Lecture fragile (API absente sur un client) : le reste du menu s'affiche quand même.
@@ -1844,7 +1851,7 @@ local function BuildBackupPanel()
 		if data.title then
 			return "|cffffd200" .. data.title .. "|r"
 		elseif data.note then
-			return RedText(data.note)
+			return AddonWarningText()
 		elseif not data.available then
 			return Gray(data.item.label) .. "  |cffff5555" .. L["non chargé sur ce personnage"] .. "|r"
 		end
@@ -1858,7 +1865,7 @@ local function BuildBackupPanel()
 		end,
 		tooltip = function(data)
 			if data.note then
-				return { RedText(data.note), ADDON_WARNING_DETAIL }
+				return { AddonWarningText(), ADDON_WARNING_DETAIL }
 			end
 			if not data.item then
 				return nil
