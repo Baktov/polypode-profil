@@ -681,6 +681,15 @@ end
 
 local MENU_MAX_SCREEN_RATIO = 0.5 -- hauteur maximale d'un menu, en part de l'écran
 
+-- Avertissement (rouge) des addons tiers : en tête de leur sous-menu « Nouveau » et sous la
+-- section « Addons » du panneau de sauvegarde ; détail dans l'infobulle de la ligne du panneau.
+local ADDON_WARNING = L["Toujours moins bien que la gestion des profils de l'addon lui-même."]
+local ADDON_WARNING_DETAIL = L["Polypode Profil passe par l'export ou les réglages de l'addon : sa propre gestion des profils reste la plus complète et la plus sûre. À préférer quand elle existe."]
+
+local function RedText(text)
+	return "|cffff5555" .. text .. "|r"
+end
+
 -- Genres dont la capture recopie un format privé de l'addon (fragile) : « Capturer (bêta) ».
 local BETA_CAPTURE = { baganator = true, chattynator = true, platynator = true }
 
@@ -723,6 +732,10 @@ local function ShowNewMenu(owner, char)
 					if fill then
 						local menu = root:CreateButton(MenuKindLabel(kind))
 					Limit(menu)
+						if kind.family == "addon" then
+							menu:CreateTitle(RedText(ADDON_WARNING))
+							menu:CreateDivider()
+						end
 						-- Lecture fragile (API absente sur un client) : le reste du menu s'affiche quand même.
 						if not pcall(fill, menu, function(text, name, own)
 							StartNew(kind.key, own and P.GetCharKey() or char, text, name)
@@ -1697,6 +1710,9 @@ local function BackupItems()
 	end
 	for _, section in ipairs({ { title = L["Réglages de WoW"], addon = false }, { title = L["Addons"], addon = true } }) do
 		items[#items + 1] = { title = section.title }
+		if section.addon then
+			items[#items + 1] = { note = ADDON_WARNING }
+		end
 		for _, item in ipairs(ns.BACKUP_ITEMS) do
 			if item.addon == section.addon and item.kind ~= "polypode" then
 				items[#items + 1] = { item = item, available = ns.KindAvailable(item.kind), checked = IsChecked(item) }
@@ -1827,6 +1843,8 @@ local function BuildBackupPanel()
 	P.CreateScrollList(backupList, function(data)
 		if data.title then
 			return "|cffffd200" .. data.title .. "|r"
+		elseif data.note then
+			return RedText(data.note)
 		elseif not data.available then
 			return Gray(data.item.label) .. "  |cffff5555" .. L["non chargé sur ce personnage"] .. "|r"
 		end
@@ -1839,6 +1857,9 @@ local function BuildBackupPanel()
 			end
 		end,
 		tooltip = function(data)
+			if data.note then
+				return { RedText(data.note), ADDON_WARNING_DETAIL }
+			end
 			if not data.item then
 				return nil
 			end

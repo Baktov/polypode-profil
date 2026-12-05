@@ -142,6 +142,10 @@ WoW »), pour Polypode et tous ses addons.
 
 ### Sauvegarder plusieurs genres d'un coup
 
+> Addons tiers : passer par Polypode Profil est **toujours moins bien que la gestion des profils
+> de l'addon lui-même**, la plus complète et la plus sûre (rappel en rouge dans le menu **Nouveau**
+> et dans le panneau de sauvegarde). À préférer quand elle existe.
+
 Le bouton **Sauvegarde…** (en bas de l'éditeur) remplace l'éditeur par la liste des genres que l'on
 peut capturer en un clic, cochés ou non, en deux sections :
 
@@ -381,6 +385,8 @@ other language).*
 ---
 
 ## Version
+
+`3.16.2` : addons tiers : avertissement en rouge, « Toujours moins bien que la gestion des profils de l'addon lui-même », en tête de leur sous-menu « Nouveau » et sous la section « Addons » du panneau de sauvegarde.
 
 `3.16.1` : WoW Forever : après une application qui demande un rechargement (réglages de Polypode, liste des addons), une fenêtre propose **Recharger** (bouton qui lance /reload) ou **Plus tard**, au lieu d'un simple message « Tapez /reload ».
 

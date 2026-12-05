@@ -431,4 +431,7 @@ P.AddTranslations(ns.L, "ptBR", {
 	["Remet les positions des fenêtres et les options de Polypode et de ses modules chargés (celles propres à un personnage : sur le personnage joué), sans toucher aux données (personnages, équipes, journal, relevés, profils), puis propose de recharger l'interface. Hors combat."] = "Restaura as posições das janelas e as opções do Polypode e de seus módulos carregados (as próprias de um personagem: no personagem atual), sem mexer nos dados (personagens, equipes, histórico, registros, perfis), e depois propõe recarregar a interface. Fora de combate.",
 	["appliquer ces réglages de Polypode (rechargement ensuite)"] = "aplicar estas configurações do Polypode (recarregar em seguida)",
 	["Orange : Polypode et ses addons"] = "Laranja: Polypode e seus addons",
+	-- UI.lua : avertissement des addons tiers
+	["Toujours moins bien que la gestion des profils de l'addon lui-même."] = "Sempre pior que o gerenciamento de perfis do próprio addon.",
+	["Polypode Profil passe par l'export ou les réglages de l'addon : sa propre gestion des profils reste la plus complète et la plus sûre. À préférer quand elle existe."] = "Polypode Perfis passa pela exportação ou pelas configurações do addon: o próprio gerenciamento de perfis dele continua sendo o mais completo e o mais seguro. Prefira-o quando existir.",
 })

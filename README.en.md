@@ -134,6 +134,10 @@ Polypode and all its addons.
 
 ### Backing up several types at once
 
+> Third-party addons: going through Polypode Profiles is **always less good than the addon's own
+> profile management**, the most complete and the safest (red reminder in the **New** menu and in
+> the backup panel). Prefer it when it exists.
+
 The **Backup…** button (bottom of the editor) replaces the editor with the list of types that can
 be captured in one click, checked or not, in two sections:
 
