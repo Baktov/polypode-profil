@@ -127,7 +127,8 @@ between your clients.
 
 The row icon **applies** these settings (after confirmation, out of combat): the account settings,
 and the character settings on the current character; a missing module is skipped. As the modules
-only read their settings when loading, a reload is offered (on WoW Forever: type /reload). The type
+only read their settings when loading, a window offers to reload the interface (**Reload** /
+**Later**, also on WoW Forever). The type
 is also part of the **backup of several types** (checked by default) and of its "Apply all": a single orange box, at the top of the panel (above "WoW settings"), for
 Polypode and all its addons.
 

@@ -135,8 +135,8 @@ partagées de la carte ; ni la grille de Suivi, déjà partagée entre vos clien
 
 L'icône de la ligne **applique** ces réglages (après confirmation, hors combat) : les réglages du
 compte, et ceux d'un personnage sur le personnage joué ; un module absent est ignoré. Les modules ne
-relisant leurs réglages qu'au chargement, un rechargement est proposé (sur WoW Forever : tapez
-/reload). Le genre fait aussi partie de la **sauvegarde de plusieurs genres** (coché par défaut) et
+relisant leurs réglages qu'au chargement, une fenêtre propose de recharger l'interface
+(**Recharger** / **Plus tard**, aussi sur WoW Forever). Le genre fait aussi partie de la **sauvegarde de plusieurs genres** (coché par défaut) et
 de son « Tout appliquer » : une seule case, orange, en tête du panneau (au-dessus de « Réglages de
 WoW »), pour Polypode et tous ses addons.
 
@@ -381,6 +381,8 @@ other language).*
 ---
 
 ## Version
+
+`3.16.1` : WoW Forever : après une application qui demande un rechargement (réglages de Polypode, liste des addons), une fenêtre propose **Recharger** (bouton qui lance /reload) ou **Plus tard**, au lieu d'un simple message « Tapez /reload ».
 
 `3.16.0` : section « Polypode (et ses addons) » en orange ; dans « Nouveau », capture de tout ou d'un seul addon ; dans le panneau de sauvegarde, sa case unique remonte au-dessus de « Réglages de WoW ».
 

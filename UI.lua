@@ -1195,12 +1195,79 @@ StaticPopupDialogs["POLYPODE_PROFIL_RELOAD"] = {
 	hideOnEscape = true,
 }
 
+-- WoW Forever : l'addon ne peut pas recharger lui-même (ReloadUI bloqué). Fenêtre à part dont le
+-- bouton « Recharger » est un bouton sécurisé qui lance la macro /reload au clic du joueur, comme
+-- une macro tapée. Créée à la première demande (hors combat : bouton sécurisé), jamais en combat.
+local reloadFrame
+
+local function GetReloadFrame()
+	if reloadFrame then
+		return reloadFrame
+	end
+	local frame = CreateFrame("Frame", "PolypodeProfilReloadFrame", UIParent, "BackdropTemplate")
+	frame:SetSize(380, 130)
+	frame:SetPoint("CENTER", 0, 120)
+	frame:SetFrameStrata("FULLSCREEN_DIALOG")
+	frame:SetToplevel(true)
+	frame:EnableMouse(true)
+	frame:SetMovable(true)
+	frame:RegisterForDrag("LeftButton")
+	frame:SetScript("OnDragStart", frame.StartMoving)
+	frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+	if frame.SetBackdrop then
+		frame:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+			edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border", tile = true, tileSize = 32, edgeSize = 32,
+			insets = { left = 11, right = 12, top = 12, bottom = 11 } })
+	end
+	frame.text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	frame.text:SetPoint("TOPLEFT", 20, -20)
+	frame.text:SetPoint("TOPRIGHT", -20, -20)
+	frame.text:SetJustifyH("CENTER")
+	frame.text:SetWordWrap(true)
+
+	local reload = CreateFrame("Button", nil, frame, "SecureActionButtonTemplate, UIPanelButtonTemplate")
+	reload:SetSize(130, 24)
+	reload:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", -6, 18)
+	reload:SetText(RELOADUI or L["Recharger"])
+	reload:RegisterForClicks("AnyUp", "AnyDown")
+	reload:SetAttribute("type", "macro")
+	reload:SetAttribute("macrotext", "/reload")
+	frame.reloadButton = reload
+
+	local later = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+	later:SetSize(130, 24)
+	later:SetPoint("BOTTOMLEFT", frame, "BOTTOM", 6, 18)
+	later:SetText(L["Plus tard"])
+	later:SetScript("OnClick", function()
+		if not InCombatLockdown() then -- parent d'un bouton sécurisé : jamais masqué en combat
+			frame:Hide()
+		end
+	end)
+	if P.SkinButton then
+		P.SkinButton(reload)
+		P.SkinButton(later)
+	end
+	if P.SkinFrame then
+		P.SkinFrame(frame)
+	end
+	frame:Hide()
+	reloadFrame = frame
+	return frame
+end
+
 function ShowReload(message)
 	if ns.CanReload() then
 		StaticPopup_Show("POLYPODE_PROFIL_RELOAD", message)
-	else
-		Notify(message .. " " .. L["Tapez /reload pour appliquer."])
+		return
 	end
+	if InCombatLockdown() then
+		Notify(message .. " " .. L["Tapez /reload pour appliquer."])
+		return
+	end
+	local frame = GetReloadFrame()
+	frame.text:SetText(L["%s\n\nRecharger l'interface maintenant pour appliquer ?"]:format(message))
+	frame:SetHeight(math.max(130, frame.text:GetStringHeight() + 80))
+	frame:Show()
 end
 
 -- Lignes de détail de l'infobulle d'un profil, par genre.
