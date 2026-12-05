@@ -1613,34 +1613,87 @@ local function SetAllChecked(checked)
 	RefreshBackupPanel()
 end
 
--- Lance la sauvegarde ; compte rendu dans une boîte, puis retour à la liste (sauvegarde dépliée).
+-- Enregistre une sauvegarde capturée (ns.RunBackup) ; compte rendu dans une boîte, puis retour à
+-- la liste (sauvegarde dépliée). failures = genres non capturés, rappelés dans le compte rendu.
+local function CommitBackup(pending, failures)
+	local saved, saveFailures = pending.Commit()
+	local backup = pending.backup
+	local lines = {}
+	if saved > 0 then
+		lines[1] = L["« %s » : %d profil(s) enregistré(s)."]:format(backup.name, saved)
+		local season = ns.CurrentSeason() or UNKNOWN_SEASON
+		local collapsed = Collapsed()
+		collapsed[SeasonFoldKey(season)] = nil
+		collapsed[CharFoldKey(season, P.GetCharKey())] = nil
+		collapsed[BackupFoldKey(backup.id)] = false
+		ShowEditor()
+		ns.Refresh()
+	else
+		lines[1] = L["Aucun profil enregistré."]
+	end
+	local missing = {}
+	for _, failure in ipairs(failures) do
+		missing[#missing + 1] = failure
+	end
+	for _, failure in ipairs(saveFailures) do
+		missing[#missing + 1] = failure
+	end
+	if #missing > 0 then
+		lines[#lines + 1] = " "
+		lines[#lines + 1] = L["Non sauvegardé :"]
+		for _, failure in ipairs(missing) do
+			lines[#lines + 1] = "|cffff5555" .. failure .. "|r"
+		end
+	end
+	StaticPopup_Show("POLYPODE_PROFIL_REPORT", table.concat(lines, "\n"))
+end
+
+-- Sauvegarde incomplète : enregistrer sans les genres manquants, ou rien du tout.
+StaticPopupDialogs["POLYPODE_PROFIL_BACKUP_PARTIAL"] = {
+	text = "%s",
+	button1 = L["Enregistrer sans eux"],
+	button2 = CANCEL,
+	OnAccept = function(_, data)
+		data.accepted = true
+		CommitBackup(data.pending, data.failures)
+	end,
+	OnHide = function(dialog)
+		local data = dialog.data
+		if data and not data.accepted then
+			Notify(L["Sauvegarde annulée : rien n'a été enregistré."])
+		end
+	end,
+	timeout = 0,
+	whileDead = true,
+	hideOnEscape = true,
+}
+
+-- Lance la sauvegarde. Tout capturé : enregistrée. Une capture en échec : rien n'est enregistré
+-- sans l'accord du joueur (enregistrer sans les genres manquants, ou annuler).
 local function RunBackupFromPanel()
-	ns.RunBackup(IsChecked, function(saved, failures, backup)
-		if not saved then
+	ns.RunBackup(IsChecked, function(pending, failures)
+		if not pending then
 			Notify(failures)
 			return
 		end
-		local lines = {}
-		if saved > 0 then
-			lines[1] = L["« %s » : %d profil(s) enregistré(s)."]:format(backup.name, saved)
-			local season = ns.CurrentSeason() or UNKNOWN_SEASON
-			local collapsed = Collapsed()
-			collapsed[SeasonFoldKey(season)] = nil
-			collapsed[CharFoldKey(season, P.GetCharKey())] = nil
-			collapsed[BackupFoldKey(backup.id)] = false
-			ShowEditor()
-			ns.Refresh()
-		else
-			lines[1] = L["Aucun profil enregistré."]
+		if #failures == 0 then
+			CommitBackup(pending, failures)
+			return
 		end
-		if #failures > 0 then
-			lines[#lines + 1] = " "
-			lines[#lines + 1] = L["Non sauvegardé :"]
-			for _, failure in ipairs(failures) do
-				lines[#lines + 1] = "|cffff5555" .. failure .. "|r"
-			end
+		local lines = { L["Sauvegarde incomplète. Non capturé :"] }
+		for _, failure in ipairs(failures) do
+			lines[#lines + 1] = "|cffff5555" .. failure .. "|r"
 		end
-		StaticPopup_Show("POLYPODE_PROFIL_REPORT", table.concat(lines, "\n"))
+		lines[#lines + 1] = " "
+		if pending.count == 0 then
+			lines[#lines + 1] = L["Rien n'a pu être capturé : aucune sauvegarde enregistrée."]
+			StaticPopup_Show("POLYPODE_PROFIL_REPORT", table.concat(lines, "\n"))
+			return
+		end
+		lines[#lines + 1] = L["Enregistrer quand même « %s » sans ces genres (%d profil(s)) ? Sinon, rien n'est enregistré."]
+			:format(pending.backup.name, pending.count)
+		StaticPopup_Show("POLYPODE_PROFIL_BACKUP_PARTIAL", table.concat(lines, "\n"), nil,
+			{ pending = pending, failures = failures })
 	end)
 end
 

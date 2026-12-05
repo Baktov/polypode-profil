@@ -138,8 +138,11 @@ peut capturer en un clic, cochés ou non, en deux sections :
 **Clic** sur une ligne : cocher / décocher ; **Tout cocher**, **Tout décocher**. Les cases sont
 retenues d'une fois sur l'autre. **Sauvegarder** capture les genres cochés chez votre personnage
 actuel et enregistre chaque chaîne comme un profil, tous réunis dans une sauvegarde datée,
-« Sauvegarde du 02/12/2026 14:30 ». Une boîte dit combien de profils sont enregistrés et ce qui
-n'a pas pu l'être (par exemple : talents, fenêtre des talents jamais ouverte). **Retour** revient à
+« Sauvegarde du 02/12/2026 14:30 ». Une boîte dit combien de profils sont enregistrés. Si un
+genre n'a pas pu être capturé (par exemple : talents, fenêtre des talents jamais ouverte), rien
+n'est encore enregistré : une boîte liste ce qui manque et propose **Enregistrer sans eux** (la
+sauvegarde est enregistrée sans les genres manquants, rappelés dans le compte rendu) ou
+**Annuler** (rien n'est enregistré). **Retour** revient à
 l'éditeur sans rien sauvegarder. Les ensembles d'équipement restent dans le menu **Nouveau**.
 
 Dans la liste, la sauvegarde est un **nœud repliable** sous le personnage (replié au départ, la
@@ -360,6 +363,8 @@ other language).*
 ---
 
 ## Version
+
+`3.14.0` : sauvegarde de plusieurs genres : si un genre n'a pas pu être capturé (talents, fenêtre jamais ouverte...), rien n'est enregistré sans votre accord : « Enregistrer sans eux » ou « Annuler ». La sauvegarde ne s'affiche plus comme faite alors qu'il lui manque des genres.
 
 `3.13.1` : correctif : un clic sur une sauvegarde de la liste la déplie bien (elle restait repliée).
 

@@ -186,9 +186,11 @@ end
 local running = false
 
 -- Capture les genres pour lesquels isSelected(item) est vrai (et dont l'addon est chargé), un
--- par un, et enregistre chaque chaîne sous le personnage joué dans une nouvelle sauvegarde.
--- finish(enregistrés, échecs, sauvegarde) : nombre de profils, lignes « genre : raison »,
--- { id, name } ; ou finish(nil, raison) si rien n'est lancé.
+-- par un, en mémoire : rien n'est enregistré tant que pending.Commit() n'est pas appelé (UI.lua
+-- le demande au joueur si une capture a échoué, pour ne pas laisser croire la sauvegarde complète).
+-- finish(pending, échecs) : pending = { backup = { id, name }, count = chaînes capturées,
+-- Commit() → enregistrés, échecs d'enregistrement } et lignes « genre : raison » ; ou
+-- finish(nil, raison) si rien n'est lancé.
 function ns.RunBackup(isSelected, finish)
 	if running then
 		finish(nil, L["Une sauvegarde est déjà en cours."])
@@ -209,14 +211,34 @@ function ns.RunBackup(isSelected, finish)
 		name = L["Sauvegarde du %s"]:format(Now()),
 	}
 	local char = P.GetCharKey()
-	local saved, failures, index = 0, {}, 0
+	local captured, failures, index = {}, {}, 0
+	local committed = false
+	local pending = { backup = backup, count = 0 }
+	-- Enregistre les chaînes capturées (une seule fois) : enregistrés, échecs.
+	function pending.Commit()
+		local saved, saveFailures = 0, {}
+		if committed then
+			return saved, saveFailures
+		end
+		committed = true
+		for _, entry in ipairs(captured) do
+			local id, why = ns.Save(nil, entry.result.name, entry.item.kind, entry.result.text, char, backup)
+			if id then
+				saved = saved + 1
+			else
+				saveFailures[#saveFailures + 1] = entry.item.label .. " : " .. tostring(why or "?")
+			end
+		end
+		return saved, saveFailures
+	end
 	running = true
 	local function Next()
 		index = index + 1
 		local item = items[index]
 		if not item then
 			running = false
-			finish(saved, failures, backup)
+			pending.count = #captured
+			finish(pending, failures)
 			return
 		end
 		local called = false
@@ -231,12 +253,7 @@ function ns.RunBackup(isSelected, finish)
 				failures[#failures + 1] = item.label .. " : " .. L["rien à capturer"]
 			else
 				for _, result in ipairs(results) do
-					local id, why = ns.Save(nil, result.name, item.kind, result.text, char, backup)
-					if id then
-						saved = saved + 1
-					else
-						failures[#failures + 1] = item.label .. " : " .. tostring(why or "?")
-					end
+					captured[#captured + 1] = { item = item, result = result }
 				end
 			end
 			Next()

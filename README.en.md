@@ -130,8 +130,10 @@ be captured in one click, checked or not, in two sections:
 **Click** a line: check / uncheck; **Check all**, **Uncheck all**. The boxes are remembered from
 one time to the next. **Back up** captures the checked types on your current character and saves
 each string as a profile, all grouped in a dated backup, "Backup of 12/02/2026 14:30". A box tells
-how many profiles were saved and what could not be (for example: talents, talent window never
-opened). **Back** returns to the editor without saving anything. Equipment sets stay in the
+how many profiles were saved. If a type could not be captured (for example: talents, talent
+window never opened), nothing is saved yet: a box lists what is missing and offers **Save without
+them** (the backup is saved without the missing types, listed in the report) or **Cancel**
+(nothing is saved). **Back** returns to the editor without saving anything. Equipment sets stay in the
 **New** menu.
 
 In the list, the backup is a **collapsible node** under the character (collapsed at first, newest
