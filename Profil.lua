@@ -44,7 +44,7 @@ ns.KIND_GROUPS = {
 -- essential = réglages essentiels de WoW (bleu), client = autres réglages du client (vert),
 -- addon = profils d'addons (violet), other = « Autre » (blanc).
 ns.KIND_FAMILIES = {
-	polypode = { rank = 0, color = "|cffe6b422" }, -- Polypode et ses modules (or), en tête de liste
+	polypode = { rank = 0, color = "|cffff8c1a" }, -- Polypode et ses modules (orange), en tête de liste
 	essential = { rank = 1, color = "|cff3a6fd8" },
 	client = { rank = 2, color = "|cff40c040" },
 	addon = { rank = 3, color = "|cffb070ff" },

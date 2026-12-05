@@ -127,13 +127,41 @@ local function Serialize(value, depth)
 	return nil
 end
 
--- Capture : texte et nom du profil, ou nil et la raison.
-function ns.ExportPolypode()
+-- Clés capturables d'une table de SOURCES, triées (vide si le module n'est pas chargé).
+local function CapturableKeys(source)
+	local db, keys = _G[source.var], {}
+	if type(db) == "table" then
+		for key in pairs(db) do
+			if KeyAllowed(source, key) then
+				keys[#keys + 1] = key
+			end
+		end
+		table.sort(keys)
+	end
+	return keys
+end
+
+-- Modules chargés qui ont des réglages à capturer, dans l'ordre de SOURCES :
+-- { { module = "Polypode_Map", label = "Polypode Map" }, ... } (menu « Nouveau », capture d'un seul).
+function ns.PolypodeModules()
+	local list, seen = {}, {}
+	for _, source in ipairs(SOURCES) do
+		if not seen[source.module] and #CapturableKeys(source) > 0 then
+			seen[source.module] = true
+			list[#list + 1] = { module = source.module, label = ModuleLabel(source.module) }
+		end
+	end
+	return list
+end
+
+-- Capture de tous les modules (module nil) ou d'un seul (« Polypode_Map ») : texte et nom du
+-- profil, ou nil et la raison.
+function ns.ExportPolypode(module)
 	local lines = { HEADER, "# personnage : " .. P.GetCharKey() }
 	local count = 0
 	for _, source in ipairs(SOURCES) do
 		local db = _G[source.var]
-		if type(db) == "table" then
+		if type(db) == "table" and (not module or source.module == module) then
 			local keys = {}
 			for key in pairs(db) do
 				if KeyAllowed(source, key) then
@@ -153,7 +181,9 @@ function ns.ExportPolypode()
 	if count == 0 then
 		return nil, L["Aucun réglage de Polypode à capturer."]
 	end
-	return table.concat(lines, "\n"), L["Polypode et ses addons (%s)"]:format(date("%d/%m/%Y", GetServerTime()))
+	local day = date("%d/%m/%Y", GetServerTime())
+	local name = module and (ModuleLabel(module) .. " (" .. day .. ")") or L["Polypode et ses addons (%s)"]:format(day)
+	return table.concat(lines, "\n"), name
 end
 
 -- LECTURE -------------------------------------------------------------------------------------

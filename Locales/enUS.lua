@@ -425,9 +425,10 @@ P.AddTranslations(ns.L, "enUS", {
 	["%d réglage(s) de Polypode appliqué(s)."] = "%d Polypode setting(s) applied.",
 	["Modules non chargés, ignorés : %s."] = "Modules not loaded, skipped: %s.",
 	["Polypode et ses addons (positions et options)"] = "Polypode and its addons (positions and options)",
-	["Positions et options actuelles"] = "Current positions and options",
+	["Tout : Polypode et ses addons"] = "All: Polypode and its addons",
+	["Un seul addon"] = "A single addon",
 	["Appliquer ces réglages de Polypode"] = "Apply these Polypode settings",
 	["Remet les positions des fenêtres et les options de Polypode et de ses modules chargés (celles propres à un personnage : sur le personnage joué), sans toucher aux données (personnages, équipes, journal, relevés, profils), puis propose de recharger l'interface. Hors combat."] = "Restores the window positions and options of Polypode and its loaded modules (character-specific ones: on the current character), without touching the data (characters, teams, journal, records, profiles), then offers to reload the interface. Out of combat.",
 	["appliquer ces réglages de Polypode (rechargement ensuite)"] = "apply these Polypode settings (reload afterwards)",
-	["Or : Polypode et ses modules"] = "Gold: Polypode and its modules",
+	["Orange : Polypode et ses addons"] = "Orange: Polypode and its addons",
 })

@@ -116,10 +116,11 @@ during which your profiles were saved (with their count, "Unknown season" for sa
 
 ### Polypode (and its addons)
 
-A separate section, at the top of the **New** menu and of the list (gold label): **Current positions
-and options** captures in one profile the window positions and the options of Polypode and its
-installed modules (Data, History, Map, Photo, Profiles, Tracker, Teleports): size and place of the
-windows, team bar, map, theme, window placement, panel checkboxes... Character-specific options are
+A separate section, at the top of the **New** menu and of the list (orange label): **All: Polypode
+and its addons** captures in one profile the window positions and the options of Polypode and its
+installed modules; under **A single addon**, each loaded module with settings is captured on its
+own (profile "Polypode Map (date)"...). Modules: Data, History, Map, Photo, Profiles, Tracker,
+Teleports. Settings taken: size and place of the windows, team bar, map, theme, window placement, panel checkboxes... Character-specific options are
 those of the current character. The **data** is not taken: characters, teams, accounts, History
 journal, Data and Tracker records, profiles, shared map layouts; nor the Tracker grid, already shared
 between your clients.
@@ -127,7 +128,8 @@ between your clients.
 The row icon **applies** these settings (after confirmation, out of combat): the account settings,
 and the character settings on the current character; a missing module is skipped. As the modules
 only read their settings when loading, a reload is offered (on WoW Forever: type /reload). The type
-is also part of the **backup of several types** (checked by default) and of its "Apply all".
+is also part of the **backup of several types** (checked by default) and of its "Apply all": a single orange box, at the top of the panel (above "WoW settings"), for
+Polypode and all its addons.
 
 ### Backing up several types at once
 

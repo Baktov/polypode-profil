@@ -124,10 +124,11 @@ les profils de cette saison, sur tous vos clients.
 
 ### Polypode (et ses addons)
 
-Section à part, en tête du menu **Nouveau** et de la liste (libellé doré) : **Positions et options
-actuelles** capture en un profil les positions des fenêtres et les options de Polypode et de ses
-modules installés (Data, Histoire, Map, Photo, Profils, Suivi, Téléports) : taille et place des
-fenêtres, barre d'équipe, carte, thème, placement des fenêtres, cases des panneaux... Les options
+Section à part, en tête du menu **Nouveau** et de la liste (libellé orange) : **Tout : Polypode et
+ses addons** capture en un profil les positions des fenêtres et les options de Polypode et de ses
+modules installés ; sous **Un seul addon**, chaque module chargé qui a des réglages se capture à
+part (profil « Polypode Map (date) »...). Modules : Data, Histoire, Map, Photo, Profils, Suivi,
+Téléports. Réglages pris : taille et place des fenêtres, barre d'équipe, carte, thème, placement des fenêtres, cases des panneaux... Les options
 propres à un personnage sont celles du personnage joué. Les **données** ne sont pas prises :
 personnages, équipes, comptes, journal d'Histoire, relevés de Data et de Suivi, profils, dispositions
 partagées de la carte ; ni la grille de Suivi, déjà partagée entre vos clients.
@@ -136,7 +137,8 @@ L'icône de la ligne **applique** ces réglages (après confirmation, hors comba
 compte, et ceux d'un personnage sur le personnage joué ; un module absent est ignoré. Les modules ne
 relisant leurs réglages qu'au chargement, un rechargement est proposé (sur WoW Forever : tapez
 /reload). Le genre fait aussi partie de la **sauvegarde de plusieurs genres** (coché par défaut) et
-de son « Tout appliquer ».
+de son « Tout appliquer » : une seule case, orange, en tête du panneau (au-dessus de « Réglages de
+WoW »), pour Polypode et tous ses addons.
 
 ### Sauvegarder plusieurs genres d'un coup
 
@@ -379,6 +381,8 @@ other language).*
 ---
 
 ## Version
+
+`3.16.0` : section « Polypode (et ses addons) » en orange ; dans « Nouveau », capture de tout ou d'un seul addon ; dans le panneau de sauvegarde, sa case unique remonte au-dessus de « Réglages de WoW ».
 
 `3.15.0` : nouvelle section « Polypode (et ses addons) », en tête : un profil garde les positions des fenêtres et les options de Polypode et de ses modules (sans leurs données), et les réapplique (rechargement ensuite) ; aussi dans la sauvegarde de plusieurs genres.
 

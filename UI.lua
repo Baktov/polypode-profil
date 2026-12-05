@@ -409,10 +409,17 @@ end
 -- à menu (description MenuUtil) ; done(texte, nom, own) ouvre le nouveau profil (own = rangé sous
 -- le personnage joué : talents, titre, tenue actuelle, macro de personnage, ensemble, barres).
 local CAPTURES = {
+	-- Tous les modules d'un coup, ou un seul (ceux qui sont chargés et ont des réglages).
 	polypode = function(menu, done)
-		menu:CreateButton(L["Positions et options actuelles"], function()
+		menu:CreateButton(L["Tout : Polypode et ses addons"], function()
 			Run(done, true, ns.ExportPolypode)
 		end)
+		menu:CreateTitle(L["Un seul addon"])
+		for _, entry in ipairs(ns.PolypodeModules()) do
+			menu:CreateButton(entry.label, function()
+				Run(done, true, ns.ExportPolypode, entry.module)
+			end)
+		end
 	end,
 	transmog = function(menu, done)
 		menu:CreateButton(L["Apparence actuelle"], function()
@@ -1615,10 +1622,16 @@ end
 
 local function BackupItems()
 	local items = {}
+	-- « Polypode et ses addons » : une seule entrée, en tête, au-dessus des sections.
+	for _, item in ipairs(ns.BACKUP_ITEMS) do
+		if item.kind == "polypode" then
+			items[#items + 1] = { item = item, available = ns.KindAvailable(item.kind), checked = IsChecked(item) }
+		end
+	end
 	for _, section in ipairs({ { title = L["Réglages de WoW"], addon = false }, { title = L["Addons"], addon = true } }) do
 		items[#items + 1] = { title = section.title }
 		for _, item in ipairs(ns.BACKUP_ITEMS) do
-			if item.addon == section.addon then
+			if item.addon == section.addon and item.kind ~= "polypode" then
 				items[#items + 1] = { item = item, available = ns.KindAvailable(item.kind), checked = IsChecked(item) }
 			end
 		end
@@ -1934,7 +1947,7 @@ local HELP_ICON_SIZE = 16
 
 -- Légende : une ligne par famille, dans sa couleur.
 local HELP_FAMILIES = {
-	{ key = "polypode", text = L["Or : Polypode et ses modules"] },
+	{ key = "polypode", text = L["Orange : Polypode et ses addons"] },
 	{ key = "essential", text = L["Bleu : réglages essentiels de WoW"] },
 	{ key = "client", text = L["Vert : autres réglages du client"] },
 	{ key = "addon", text = L["Violet : addons"] },
