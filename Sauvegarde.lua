@@ -45,6 +45,10 @@ local function Now()
 end
 
 ns.BACKUP_ITEMS = {
+	{ key = "polypode", kind = "polypode", default = true, label = L["Polypode et ses addons (positions et options)"],
+		capture = One(function()
+			return ns.ExportPolypode()
+		end) },
 	{ key = "actionbars", kind = "actionbars", default = true, capture = One(function()
 		return ns.ExportActionBars()
 	end) },

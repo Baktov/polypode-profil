@@ -122,6 +122,22 @@ saisons pendant lesquelles vos profils ont été enregistrés (avec leur nombre,
 pour les sauvegardes antérieures à la 1.9.0 et celles de WoW Forever). En choisir une supprime, après confirmation, tous
 les profils de cette saison, sur tous vos clients.
 
+### Polypode (et ses addons)
+
+Section à part, en tête du menu **Nouveau** et de la liste (libellé doré) : **Positions et options
+actuelles** capture en un profil les positions des fenêtres et les options de Polypode et de ses
+modules installés (Data, Histoire, Map, Photo, Profils, Suivi, Téléports) : taille et place des
+fenêtres, barre d'équipe, carte, thème, placement des fenêtres, cases des panneaux... Les options
+propres à un personnage sont celles du personnage joué. Les **données** ne sont pas prises :
+personnages, équipes, comptes, journal d'Histoire, relevés de Data et de Suivi, profils, dispositions
+partagées de la carte ; ni la grille de Suivi, déjà partagée entre vos clients.
+
+L'icône de la ligne **applique** ces réglages (après confirmation, hors combat) : les réglages du
+compte, et ceux d'un personnage sur le personnage joué ; un module absent est ignoré. Les modules ne
+relisant leurs réglages qu'au chargement, un rechargement est proposé (sur WoW Forever : tapez
+/reload). Le genre fait aussi partie de la **sauvegarde de plusieurs genres** (coché par défaut) et
+de son « Tout appliquer ».
+
 ### Sauvegarder plusieurs genres d'un coup
 
 Le bouton **Sauvegarde…** (en bas de l'éditeur) remplace l'éditeur par la liste des genres que l'on
@@ -363,6 +379,8 @@ other language).*
 ---
 
 ## Version
+
+`3.15.0` : nouvelle section « Polypode (et ses addons) », en tête : un profil garde les positions des fenêtres et les options de Polypode et de ses modules (sans leurs données), et les réapplique (rechargement ensuite) ; aussi dans la sauvegarde de plusieurs genres.
 
 `3.14.0` : sauvegarde de plusieurs genres : si un genre n'a pas pu être capturé (talents, fenêtre jamais ouverte...), rien n'est enregistré sans votre accord : « Enregistrer sans eux » ou « Annuler ». La sauvegarde ne s'affiche plus comme faite alors qu'il lui manque des genres.
 

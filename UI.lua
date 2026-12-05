@@ -409,6 +409,11 @@ end
 -- à menu (description MenuUtil) ; done(texte, nom, own) ouvre le nouveau profil (own = rangé sous
 -- le personnage joué : talents, titre, tenue actuelle, macro de personnage, ensemble, barres).
 local CAPTURES = {
+	polypode = function(menu, done)
+		menu:CreateButton(L["Positions et options actuelles"], function()
+			Run(done, true, ns.ExportPolypode)
+		end)
+	end,
 	transmog = function(menu, done)
 		menu:CreateButton(L["Apparence actuelle"], function()
 			ns.ExportCurrentAppearance(function(text, reason)
@@ -898,6 +903,26 @@ local SEASON_INDENT, CHAR_INDENT, PROFILE_INDENT = 4, 14, 24
 local BACKUP_PROFILE_INDENT = PROFILE_INDENT + 14 -- profil sous le nœud de sa sauvegarde
 local ShowReload -- boîte de rechargement, définie après ROW_ACTIONS
 local ROW_ACTIONS = {
+	polypode = {
+		texture = P.ICON or "Interface\\Icons\\INV_Misc_Gear_01",
+		title = L["Appliquer ces réglages de Polypode"],
+		tooltip = L["Remet les positions des fenêtres et les options de Polypode et de ses modules chargés (celles "
+			.. "propres à un personnage : sur le personnage joué), sans toucher aux données (personnages, équipes, "
+			.. "journal, relevés, profils), puis propose de recharger l'interface. Hors combat."],
+		hint = L["appliquer ces réglages de Polypode (rechargement ensuite)"],
+		confirm = function(profile)
+			return ns.PolypodeConfirm(profile.text)
+		end,
+		run = function(profile)
+			local ok, message, needsReload = ns.ApplyPolypode(profile.text)
+			if ok and needsReload then
+				return ok, message, function()
+					ShowReload(message)
+				end
+			end
+			return ok, message
+		end,
+	},
 	transmog = {
 		atlas = "lootroll-toast-icon-transmog",
 		texture = "Interface\\Icons\\INV_Chest_Cloth_17",
@@ -1173,6 +1198,9 @@ end
 
 -- Lignes de détail de l'infobulle d'un profil, par genre.
 local KIND_DETAILS = {
+	polypode = function(text)
+		return ns.PolypodeDetails(text)
+	end,
 	elvui = function(text)
 		return ns.ElvUIDetails(text)
 	end,
@@ -1256,7 +1284,7 @@ StaticPopupDialogs["POLYPODE_PROFIL_REPORT"] = {
 -- Genres appliqués par « Tout appliquer », dans cet ordre (les macros avant les barres, qui les
 -- retrouvent par leur nom ; les addons en dernier : rechargement proposé). Les autres genres
 -- d'une sauvegarde s'appliquent un par un, par l'icône de leur ligne.
-local BACKUP_APPLY_ORDER = { "options", "bindings", "chat", "title", "macro", "actionbars", "addons" }
+local BACKUP_APPLY_ORDER = { "options", "bindings", "chat", "title", "macro", "actionbars", "polypode", "addons" }
 
 -- Profils applicables d'une sauvegarde, dans l'ordre d'application : { { id, profile }, ... }.
 local function BackupApplicable(entries)
@@ -1906,6 +1934,7 @@ local HELP_ICON_SIZE = 16
 
 -- Légende : une ligne par famille, dans sa couleur.
 local HELP_FAMILIES = {
+	{ key = "polypode", text = L["Or : Polypode et ses modules"] },
 	{ key = "essential", text = L["Bleu : réglages essentiels de WoW"] },
 	{ key = "client", text = L["Vert : autres réglages du client"] },
 	{ key = "addon", text = L["Violet : addons"] },

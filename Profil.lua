@@ -34,6 +34,7 @@ local L = ns.L
 -- l'icône de la ligne ; copy = capturé en jeu, chaîne à copier ; paste = chaîne collée et copiée
 -- (import / export d'un addon).
 ns.KIND_GROUPS = {
+	{ key = "polypode", label = L["Polypode (et ses addons)"] }, -- réglages de Polypode et de ses modules, à part, en tête
 	{ key = "apply", label = L["Capturer et appliquer en jeu"] },
 	{ key = "copy", label = L["Capturer, puis copier la chaîne"] },
 	{ key = "paste", label = L["Coller une chaîne (import / export)"] },
@@ -43,6 +44,7 @@ ns.KIND_GROUPS = {
 -- essential = réglages essentiels de WoW (bleu), client = autres réglages du client (vert),
 -- addon = profils d'addons (violet), other = « Autre » (blanc).
 ns.KIND_FAMILIES = {
+	polypode = { rank = 0, color = "|cffe6b422" }, -- Polypode et ses modules (or), en tête de liste
 	essential = { rank = 1, color = "|cff3a6fd8" },
 	client = { rank = 2, color = "|cff40c040" },
 	addon = { rank = 3, color = "|cffb070ff" },
@@ -52,6 +54,7 @@ ns.KIND_FAMILIES = {
 -- Genres de profil, dans l'ordre d'affichage (groupe par groupe, puis famille par famille).
 -- prefix : profil d'un addon, nommé « Addon — nom ».
 ns.KINDS = {
+	{ key = "polypode", label = L["Polypode (et ses addons)"], group = "polypode", family = "polypode" }, -- Reglages.lua
 	{ key = "actionbars", label = L["Barres d'action"], group = "apply", family = "essential" }, -- Barres.lua
 	{ key = "options", label = L["Options de WoW"], group = "apply", family = "essential" }, -- Options.lua
 	{ key = "bindings", label = L["Raccourcis clavier"], group = "apply", family = "essential" }, -- Options.lua
