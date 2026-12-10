@@ -386,6 +386,7 @@ other language).*
 
 ## Version
 
+`3.17.0` : avec Polypode 2.36, les textes de ses fenêtres suivent l'option **Police du thème Polypode** (police du jeu, Alegreya Sans, Arial Narrow ou Fira Sans Light), changée tout de suite. Avec un autre thème, ou une version plus ancienne de Polypode, rien ne change.
 `3.16.3` : avertissement des addons tiers précédé de l'icône « attention » du jeu.
 
 `3.16.2` : addons tiers : avertissement en rouge, « Toujours moins bien que la gestion des profils de l'addon lui-même », en tête de leur sous-menu « Nouveau » et sous la section « Addons » du panneau de sauvegarde.

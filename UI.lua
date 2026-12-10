@@ -2,6 +2,7 @@
 
 local _, ns = ...
 local P = Polypode
+local Font = P.Font or function(name) return name end -- police du thème Polypode (Polypode 2.36)
 local L = ns.L
 
 -- Menu contextuel : celui de Polypode à la manette (P.ContextMenu, Polypode 2.35.0 : un menu de
@@ -1239,7 +1240,7 @@ local function GetReloadFrame()
 			edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border", tile = true, tileSize = 32, edgeSize = 32,
 			insets = { left = 11, right = 12, top = 12, bottom = 11 } })
 	end
-	frame.text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	frame.text = frame:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 	frame.text:SetPoint("TOPLEFT", 20, -20)
 	frame.text:SetPoint("TOPRIGHT", -20, -20)
 	frame.text:SetJustifyH("CENTER")
@@ -1929,14 +1930,14 @@ local function BuildEditor()
 	editor:SetPoint("BOTTOMRIGHT", -12, 12)
 
 	-- En-tête : genre et profil ouvert à gauche, son personnage à droite (texte seul).
-	editor.charText = editor:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	editor.charText = editor:CreateFontString(nil, "OVERLAY", Font("GameFontNormal"))
 	editor.charText:SetPoint("TOPRIGHT", -10, -8)
 	editor.charText:SetJustifyH("RIGHT")
 	editor.charText:SetWordWrap(false)
 	editor.header:SetPoint("RIGHT", editor.charText, "LEFT", -10, 0)
 
 	-- Ligne du nom : « Nom » [champ]
-	local nameLabel = editor:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	local nameLabel = editor:CreateFontString(nil, "OVERLAY", Font("GameFontNormal"))
 	nameLabel:SetPoint("TOPLEFT", 10, -34)
 	nameLabel:SetText(L["Nom"])
 
@@ -1952,7 +1953,7 @@ local function BuildEditor()
 	if P.SkinEditBox then
 		P.SkinEditBox(nameBox)
 	end
-	editor.nameText = editor:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	editor.nameText = editor:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 	editor.nameText:SetPoint("LEFT", nameLabel, "RIGHT", 12, 0)
 	editor.nameText:SetPoint("RIGHT", -10, 0)
 	editor.nameText:SetJustifyH("LEFT")
@@ -2124,7 +2125,7 @@ local function BuildHelp()
 	helpFrame:Hide()
 	tinsert(UISpecialFrames, "PolypodeProfilHelpFrame") -- Échap ferme la fenêtre
 
-	local title = helpFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	local title = helpFrame:CreateFontString(nil, "OVERLAY", Font("GameFontNormalLarge"))
 	title:SetPoint("TOPLEFT", 12, -8)
 	title:SetText(L["Genres de profils"])
 	helpFrame.TitleText = title
@@ -2222,7 +2223,7 @@ local function Build()
 	frame:Hide()
 	tinsert(UISpecialFrames, "PolypodeProfilFrame") -- Échap ferme la fenêtre
 
-	local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	local title = frame:CreateFontString(nil, "OVERLAY", Font("GameFontNormalLarge"))
 	title:SetPoint("TOPLEFT", 12, -8)
 	title:SetText(L["Profils"])
 	frame.TitleText = title
