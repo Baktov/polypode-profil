@@ -37,7 +37,9 @@ end
 -- la fait confirmer. Un profil modifié par un autre client est rechargé s'il n'est pas en cours
 -- d'édition.
 
-local MIN_WIDTH, MIN_HEIGHT = 880, 340
+-- 920 de large au moins : la rangée Nouveau / Enregistrer / Sauvegarde… / Envoyer au groupe tient à
+-- gauche de « Tout sélectionner » (3.19.0).
+local MIN_WIDTH, MIN_HEIGHT = 920, 340
 local DEFAULT_WIDTH, DEFAULT_HEIGHT = 900, 480
 local LIST_RATIO = 0.36 -- part de la largeur donnée à la liste
 local LIST_MIN_WIDTH = 320 -- rangée Dupliquer / Supprimer / Supprimer une saison sous la liste
@@ -1327,6 +1329,42 @@ function ShowReload(message)
 	frame:SetHeight(math.max(130, frame.text:GetStringHeight() + 80))
 	frame:Show()
 end
+ns.ShowReload = ShowReload -- réception d'un envoi au groupe (Reglages.lua)
+
+-- ENVOI AU GROUPE (bouton rouge « Envoyer au groupe », Reglages.lua) : confirmation qui nomme les
+-- personnages dont les réglages de Polypode vont être écrasés.
+StaticPopupDialogs["POLYPODE_PROFIL_SEND_GROUP"] = {
+	text = "%s",
+	button1 = L["Envoyer"],
+	button2 = CANCEL,
+	showAlert = true,
+	OnAccept = function(_, data)
+		local _, message = ns.SendPolypodeToGroup(data.keys)
+		Notify(message)
+	end,
+	timeout = 0,
+	whileDead = true,
+	hideOnEscape = true,
+}
+
+local function AskSendToGroup()
+	if InCombatLockdown() then
+		Notify(L["Impossible en combat."])
+		return
+	end
+	local keys = ns.GroupPolypodeTargets()
+	if #keys == 0 then
+		Notify(L["Aucun personnage du groupe n'a Polypode connecté."])
+		return
+	end
+	local names = {}
+	for _, key in ipairs(keys) do
+		names[#names + 1] = CharName(key)
+	end
+	StaticPopup_Show("POLYPODE_PROFIL_SEND_GROUP",
+		L["Attention : les paramétrages de Polypode de %s vont être écrasés par ceux de ce personnage (réglages et positions de Polypode et de ses addons). Chacun se verra ensuite proposer de recharger son interface."]
+			:format(table.concat(names, ", ")), nil, { keys = keys })
+end
 
 -- Lignes de détail de l'infobulle d'un profil, par genre.
 local KIND_DETAILS = {
@@ -2006,8 +2044,8 @@ local function BuildEditor()
 	end)
 	newButton:SetPoint("BOTTOMLEFT", 10, 10)
 	SetTooltip(newButton, L["Nouveau profil"],
-		L["Menu des genres, en trois groupes : capturés en jeu et appliqués par l'icône de la liste, capturés "
-			.. "en jeu puis copiés, ou collés (import / export d'un addon). Choisir une capture ou « Coller une "
+		L["Menu des genres : réglages de Polypode, genres capturés en jeu et appliqués par l'icône de la liste, "
+			.. "puis genres capturés ou collés, à copier (et réglages d'un addon). Choisir une capture ou « Coller une "
 			.. "chaîne » ouvre un nouveau profil de ce genre, pour votre personnage actuel."])
 
 	saveButton = CreateButton(editor, L["Enregistrer"], 90, SaveEditor)
@@ -2024,6 +2062,14 @@ local function BuildEditor()
 		L["Cochez plusieurs genres (barres, options, raccourcis, macros, addons...) et sauvegardez-les d'un coup, "
 			.. "datés, sous votre personnage actuel. La liste les regroupe ; Clic droit sur la sauvegarde : tout "
 			.. "appliquer, supprimer."])
+
+	-- En rouge : écrase les réglages de Polypode des autres personnages du groupe.
+	local sendButton = CreateButton(editor, RedText(L["Envoyer au groupe"]), 130, AskSendToGroup)
+	sendButton:SetPoint("LEFT", backupButton, "RIGHT", 6, 0)
+	SetTooltip(sendButton, RedText(L["Envoyer au groupe"]),
+		L["Envoie tout de suite les réglages et positions actuels de Polypode et de ses addons aux personnages du "
+			.. "groupe qui ont Polypode connecté (vos comptes et les comptes autorisés) : ils remplacent les leurs, "
+			.. "puis chacun se voit proposer de recharger. Confirmation d'abord. Hors combat."])
 
 	local selectButton = CreateButton(editor, L["Tout sélectionner"], 120, SelectAll)
 	selectButton:SetPoint("BOTTOMRIGHT", -10, 10)

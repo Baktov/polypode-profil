@@ -140,6 +140,24 @@ relisant leurs réglages qu'au chargement, une fenêtre propose de recharger l'i
 de son « Tout appliquer » : une seule case, orange, en tête du panneau (au-dessus de « Réglages de
 WoW »), pour Polypode et tous ses addons.
 
+#### Envoyer au groupe
+
+Le bouton rouge **Envoyer au groupe** (à droite de « Sauvegarde… ») envoie tout de suite les
+réglages et positions **actuels** de Polypode et de ses addons, sans passer par un profil :
+
+- les destinataires sont les personnages **du groupe** qui ont Polypode connecté (vos comptes et
+  les comptes autorisés) ;
+- une confirmation les nomme d'abord : « Attention : les paramétrages de Polypode de … vont être
+  écrasés » ;
+- chacun applique les réglages aussitôt (à la sortie du combat s'il y est), comme l'icône d'un profil
+  « Polypode » : réglages du compte, et ceux du personnage sur le personnage qui reçoit ; les
+  données ne sont pas touchées ;
+- puis chacun se voit proposer de **recharger** son interface ;
+- l'envoyeur voit qui a appliqué (« Réglages de Polypode appliqués chez … »).
+
+Un envoi qui ne vient pas d'un membre du groupe est refusé. Il faut Polypode Profil 3.19.0 ou
+plus chez chacun.
+
 ### Réglages d'un addon (écriture directe)
 
 Pour un addon **sans export** (ni chaîne, ni gestion de profils) : dans **Nouveau**, le genre
@@ -422,6 +440,8 @@ other language).*
 ---
 
 ## Version
+
+`3.19.0` : bouton rouge **Envoyer au groupe**, à droite de « Sauvegarde… » : les réglages et positions actuels de Polypode et de ses addons partent aux personnages du groupe qui ont Polypode connecté, après une confirmation qui les nomme. Chacun les applique aussitôt (à la sortie du combat s'il y est), puis se voit proposer de recharger. Fenêtre de 920 de large au moins.
 
 `3.18.2` : menu « Nouveau » : la section « Coller une chaîne (import / export) » est fondue dans « Capturer / coller, puis copier la chaîne », qui regroupe Mode Édition, Talents, MySlots, Autre et Réglages d'un addon (écriture directe).
 

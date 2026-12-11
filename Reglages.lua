@@ -396,3 +396,225 @@ function ns.ApplyPolypode(text)
 	end
 	return true, message, true
 end
+
+-- ENVOI AU GROUPE (3.19.0) ------------------------------------------------------------------
+-- Bouton « Envoyer au groupe » (UI.lua) : les réglages actuels de Polypode et de ses addons
+-- (ns.ExportPolypode, tous les modules) partent aux personnages du groupe qui ont Polypode
+-- connecté ; chacun les applique aussitôt (à la sortie du combat s'il y est), puis se voit
+-- proposer de recharger. Messages (token vérifié par Polypode : nos comptes et les comptes
+-- autorisés seulement) :
+--   PPUSH:token:id:N:nombre           en-tête d'un envoi
+--   PPUSH:token:id:+:n°:morceau       fragments du texte encodé (ns.SyncEncode, Profil.lua)
+--   PPUSHOK:token:id:A|E              réponse : appliqué, ou erreur
+-- Un envoi n'est appliqué que s'il vient d'un membre du groupe (P.IsSender).
+
+local MAX_PUSH_FRAGMENTS = 2000
+local receiving = {} -- [expéditeur|id] = { count, got, parts }
+local deferred -- { text, sender, id } reçu en combat, appliqué à la sortie
+local sentTo = {} -- [id] = { [nom affiché] = true } : envois en cours, pour les réponses
+
+local function Notify(text)
+	if UIErrorsFrame then
+		UIErrorsFrame:AddMessage(text, 1, 0.82, 0)
+	end
+end
+
+local function Token()
+	return P.GetTeamToken and P.GetTeamToken()
+end
+
+-- Unités du groupe (soi exclu) : party1..4, ou raid1..40.
+local function GroupUnits()
+	local units = {}
+	if IsInRaid() then
+		for index = 1, GetNumGroupMembers() do
+			if not UnitIsUnit("raid" .. index, "player") then
+				units[#units + 1] = "raid" .. index
+			end
+		end
+	else
+		for index = 1, GetNumSubgroupMembers() do
+			units[#units + 1] = "party" .. index
+		end
+	end
+	return units
+end
+
+-- Clé de roster (Nom-Royaume) d'une unité, ou nil.
+local function UnitKey(unit)
+	if not (UnitExists(unit) and UnitIsPlayer(unit)) then
+		return nil
+	end
+	local name, realm = P.UnitNameParts(unit)
+	if not name or name == "" then
+		return nil
+	end
+	return P.GetCharKey(name, realm or P.GetPlayerRealm())
+end
+
+-- Personnages du groupe qui ont Polypode connecté (clés triées), soi exclu.
+function ns.GroupPolypodeTargets()
+	local keys = {}
+	for _, unit in ipairs(GroupUnits()) do
+		local key = UnitKey(unit)
+		if key and key ~= P.GetCharKey() and P.IsCharacterOnline and P.IsCharacterOnline(key) then
+			keys[#keys + 1] = key
+		end
+	end
+	table.sort(keys)
+	return keys
+end
+
+-- Nom court d'un personnage (« Nom » de « Nom-Royaume »).
+local function ShortName(key)
+	return (strsplit("-", key or "?"))
+end
+
+-- Envoie les réglages actuels de Polypode aux personnages keys : ok, message ; ou nil, raison.
+function ns.SendPolypodeToGroup(keys)
+	local token = Token()
+	if not token or not P.WhisperOnline then
+		return nil, L["Synchro de Polypode indisponible."]
+	end
+	if InCombatLockdown() then
+		return nil, L["Impossible en combat."]
+	end
+	local text, reason = ns.ExportPolypode()
+	if not text then
+		return nil, reason
+	end
+	local encoded = ns.SyncEncode(text)
+	local id = string.format("%x%04x", GetServerTime(), math.random(0, 65535))
+	local budget = (P.MAX_MESSAGE_LENGTH or 255) - #string.format("PPUSH:%s:%s:+:99999:", token, id)
+	local count = math.ceil(#encoded / budget)
+	if count > MAX_PUSH_FRAGMENTS then
+		return nil, L["Réglages de Polypode trop volumineux pour l'envoi."]
+	end
+	sentTo[id] = {}
+	local names = {}
+	for _, key in ipairs(keys) do
+		local entry = P.GetCharacter and P.GetCharacter(key)
+		local target = entry and P.GetTargetName and P.GetTargetName(entry) or key
+		P.WhisperOnline(string.format("PPUSH:%s:%s:N:%d", token, id, count), target)
+		for index = 1, count do
+			P.WhisperOnline(string.format("PPUSH:%s:%s:+:%d:%s", token, id, index,
+				encoded:sub((index - 1) * budget + 1, index * budget)), target)
+		end
+		sentTo[id][key] = true
+		names[#names + 1] = ShortName(key)
+	end
+	return true, L["Réglages de Polypode envoyés à %s."]:format(table.concat(names, ", "))
+end
+
+-- Clé de roster de l'expéditeur s'il est dans le groupe, sinon nil.
+local function GroupSender(sender)
+	for _, unit in ipairs(GroupUnits()) do
+		local key = UnitKey(unit)
+		if key and P.IsSender and P.IsSender(sender, key) then
+			return key
+		end
+	end
+	return nil
+end
+
+local function Answer(id, ok, sender)
+	local token = Token()
+	if token and P.WhisperOnline then
+		P.WhisperOnline(string.format("PPUSHOK:%s:%s:%s", token, id, ok and "A" or "E"), sender)
+	end
+end
+
+-- Applique un envoi reçu (hors combat), répond à l'expéditeur, puis propose de recharger.
+-- from : clé de roster de l'expéditeur (affichage).
+local function ApplyReceived(text, sender, id, from)
+	local ok, message = ns.ApplyPolypode(text)
+	Answer(id, ok, sender)
+	if not ok then
+		Notify(L["Réglages de Polypode reçus de %s, non appliqués : %s"]:format(ShortName(from), tostring(message)))
+		return
+	end
+	message = L["Réglages de Polypode reçus de %s et appliqués."]:format(ShortName(from)) .. " " .. message
+	if ns.ShowReload then
+		ns.ShowReload(message) -- UI.lua : boîte « Recharger », clic du joueur
+	else
+		Notify(message .. " " .. L["Tapez /reload pour appliquer."])
+	end
+end
+
+local combatFrame = CreateFrame("Frame")
+combatFrame:SetScript("OnEvent", function(self)
+	self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+	local pending = deferred
+	deferred = nil
+	if pending then
+		ApplyReceived(pending.text, pending.sender, pending.id, pending.from)
+	end
+end)
+
+local function Received(text, sender, id)
+	local from = GroupSender(sender)
+	if not from then
+		Answer(id, false, sender)
+		return
+	end
+	if InCombatLockdown() then
+		deferred = { text = text, sender = sender, id = id, from = from }
+		combatFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+		Notify(L["Réglages de Polypode reçus de %s : appliqués à la sortie du combat."]:format(ShortName(from)))
+		return
+	end
+	ApplyReceived(text, sender, id, from)
+end
+
+-- PPUSH : en-tête (N) ou fragment (+) d'un envoi.
+local function OnPush(rest, sender)
+	local id, flag, first, chunk = strsplit(":", rest or "", 4)
+	if not id or not id:match("^%x+$") or not sender then
+		return
+	end
+	local slot = sender .. "|" .. id
+	if flag == "N" then
+		local count = tonumber(first)
+		if count and count >= 1 and count <= MAX_PUSH_FRAGMENTS then
+			receiving[slot] = { count = count, got = 0, parts = {} }
+		end
+	elseif flag == "+" then
+		local entry, index = receiving[slot], tonumber(first)
+		if not entry or not index or index < 1 or index > entry.count or entry.parts[index] then
+			return
+		end
+		entry.parts[index] = chunk or ""
+		entry.got = entry.got + 1
+		if entry.got == entry.count then
+			receiving[slot] = nil
+			Received(ns.SyncDecode(table.concat(entry.parts)), sender, id)
+		end
+	end
+end
+
+-- PPUSHOK : réponse d'un destinataire à l'un de nos envois.
+local function OnPushAnswer(rest, sender)
+	local id, state = strsplit(":", rest or "", 2)
+	local targets = id and sentTo[id]
+	local key
+	for candidate in pairs(targets or {}) do
+		if P.IsSender and P.IsSender(sender, candidate) then
+			key = candidate
+		end
+	end
+	if not key then
+		return
+	end
+	targets[key] = nil
+	local name = ShortName(key)
+	if state == "A" then
+		Notify(L["Réglages de Polypode appliqués chez %s."]:format(name))
+	else
+		Notify(L["Réglages de Polypode refusés ou non appliqués chez %s."]:format(name))
+	end
+end
+
+if P.RegisterMessageHandler then
+	P.RegisterMessageHandler("PPUSH", OnPush)
+	P.RegisterMessageHandler("PPUSHOK", OnPushAnswer)
+end

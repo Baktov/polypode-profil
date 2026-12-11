@@ -647,6 +647,9 @@ local function Decode(text)
 	end))
 end
 
+-- Partagés avec l'envoi au groupe (Reglages.lua, messages PPUSH).
+ns.SyncEncode, ns.SyncDecode = Encode, Decode
+
 -- Envoie un profil (ou sa pierre tombale) à target, sinon aux clients connectés.
 function SendProfile(id, target)
 	local token = Token()
