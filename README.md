@@ -230,15 +230,17 @@ l'icône de ses profils est grisée (un clic le signale) :
    TalentLoadoutManager, Naowh Forever [Forever]. La chaîne est relevée en jeu ; dans la liste, l'icône devant le profil
    l'applique (la transmogrification s'essaie dans la cabine d'essayage, ou s'applique chez le
    transmogrificateur).
-2. **Capturer, puis copier la chaîne** : Mode Édition, Talents. La chaîne est relevée en jeu, puis
-   copiée (Tout sélectionner, Ctrl+C) dans la fenêtre d'import du jeu. **Bêta** : l'icône du
-   profil ouvre cette fenêtre d'import déjà remplie (chaîne et nom, la partie après le dernier
-   « — ») ; il reste à cliquer sur « Importer ». Le mode Édition, ou la fenêtre des talents (N),
-   doit d'abord être ouvert par vous (l'addon ne les ouvre jamais, pour ne pas risquer de les
-   « souiller » et de faire bloquer des actions par le jeu) ; un **/reload** ensuite est conseillé.
-3. **Coller une chaîne (import / export)** : MySlots, Autre. La chaîne est collée depuis le
-   bouton **Exporter** de l'addon, puis recopiée dans son import (MySlots n'offre ni export ni
-   import utilisables par un autre addon).
+2. **Capturer / coller, puis copier la chaîne** : Mode Édition, Talents, MySlots, Autre, Réglages
+   d'un addon (écriture directe).
+   - Mode Édition, Talents : la chaîne est relevée en jeu, puis copiée (Tout sélectionner,
+     Ctrl+C) dans la fenêtre d'import du jeu. **Bêta** : l'icône du profil ouvre cette fenêtre
+     d'import déjà remplie (chaîne et nom, la partie après le dernier « — ») ; il reste à cliquer
+     sur « Importer ». Le mode Édition, ou la fenêtre des talents (N), doit d'abord être ouvert
+     par vous (l'addon ne les ouvre jamais, pour ne pas risquer de les « souiller » et de faire
+     bloquer des actions par le jeu) ; un **/reload** ensuite est conseillé.
+   - MySlots, Autre : la chaîne est collée depuis le bouton **Exporter** de l'addon, puis recopiée
+     dans son import (MySlots n'offre ni export ni import utilisables par un autre addon).
+   - Réglages d'un addon : voir « Réglages d'un addon (écriture directe) » plus haut.
 
 Baganator, Chattynator et Platynator (même auteur) n'ont pas d'export utilisable par un autre
 addon. Leur sous-menu propose donc **Capturer (bêta)** : leurs profils (l'actif est signalé),
@@ -420,6 +422,8 @@ other language).*
 ---
 
 ## Version
+
+`3.18.2` : menu « Nouveau » : la section « Coller une chaîne (import / export) » est fondue dans « Capturer / coller, puis copier la chaîne », qui regroupe Mode Édition, Talents, MySlots, Autre et Réglages d'un addon (écriture directe).
 
 `3.18.1` : réglages d'un addon : le menu de capture était vide, car le jeu ne donne pas la liste des réglages d'un addon. Profil prend maintenant les tables dont le nom commence par le nom du dossier de l'addon, sans fenêtre ni code.
 

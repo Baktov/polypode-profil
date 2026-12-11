@@ -2091,7 +2091,8 @@ local HELP_FAMILIES = {
 }
 
 local function HelpCapture(kind)
-	if kind.group == "paste" then
+	-- Sans capture en jeu (MySlots, Autre) : chaîne à coller.
+	if not CAPTURES[kind.key] then
 		return L["chaîne à coller"]
 	elseif BETA_CAPTURE[kind.key] then
 		return L["capture en jeu (bêta) ou chaîne collée"]

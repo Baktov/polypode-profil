@@ -31,13 +31,13 @@ local L = ns.L
 -- un fragment peut couper n'importe où sans casser un caractère.
 
 -- Groupes de genres, sections du menu « Nouveau » : apply = capturé en jeu et appliqué par
--- l'icône de la ligne ; copy = capturé en jeu, chaîne à copier ; paste = chaîne collée et copiée
--- (import / export d'un addon).
+-- l'icône de la ligne ; copy = capturé en jeu ou collé, chaîne à copier (mode Édition, talents,
+-- import / export d'un addon), et les réglages d'un addon par écriture directe, en dernier
+-- (3.18.2 : l'ancienne section « paste » y est fondue).
 ns.KIND_GROUPS = {
 	{ key = "polypode", label = L["Polypode (et ses addons)"] }, -- réglages de Polypode et de ses modules, à part, en tête
 	{ key = "apply", label = L["Capturer et appliquer en jeu"] },
-	{ key = "copy", label = L["Capturer, puis copier la chaîne"] },
-	{ key = "paste", label = L["Coller une chaîne (import / export)"] },
+	{ key = "copy", label = L["Capturer / coller, puis copier la chaîne"] },
 }
 
 -- Familles de genres : couleur du libellé (menu « Nouveau », liste des profils) et ordre de tri.
@@ -74,12 +74,12 @@ ns.KINDS = {
 	{ key = "tlm", label = "TalentLoadoutManager", group = "apply", family = "addon", prefix = true }, -- Interfaces.lua
 	-- game : jeu auquel le genre est réservé, affiché « [Forever] » dans l'aide.
 	{ key = "naowhforever", label = "Naowh Forever", group = "apply", family = "addon", prefix = true, game = "Forever" }, -- Interfaces.lua
-	-- Tout addon sans export : ses SavedVariables écrites directement (compte et personnage joué).
-	{ key = "addonvars", label = L["Réglages d'un addon (écriture directe)"], group = "apply", family = "addon" }, -- Variables.lua
 	{ key = "editmode", label = L["Mode Édition"], group = "copy", family = "essential" },
 	{ key = "talents", label = L["Talents"], group = "copy", family = "client" },
-	{ key = "myslots", label = "MySlots", group = "paste", family = "addon", prefix = true },
-	{ key = "other", label = L["Autre"], group = "paste", family = "other" },
+	{ key = "myslots", label = "MySlots", group = "copy", family = "addon", prefix = true }, -- chaîne collée
+	{ key = "other", label = L["Autre"], group = "copy", family = "other" }, -- chaîne collée
+	-- Tout addon sans export : ses SavedVariables écrites directement (compte et personnage joué).
+	{ key = "addonvars", label = L["Réglages d'un addon (écriture directe)"], group = "copy", family = "addon" }, -- Variables.lua
 }
 ns.DEFAULT_KIND = "other"
 
@@ -117,7 +117,7 @@ function ns.KindNamePrefix(kind)
 	return entry.prefix and entry.label or nil
 end
 
--- Groupe du genre : "apply", "copy" ou "paste" (ns.KIND_GROUPS).
+-- Groupe du genre : "polypode", "apply" ou "copy" (ns.KIND_GROUPS).
 function ns.KindGroup(kind)
 	return ns.KINDS[KIND_INDEX[ns.NormalizeKind(kind)]].group
 end
