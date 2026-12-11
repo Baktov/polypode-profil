@@ -446,6 +446,8 @@ other language).*
 
 ## Version
 
+`3.20.1` : allemand : guillemets » « à la place de „ “, absents des polices du jeu.
+
 `3.20.0` : **Maj + clic droit** sur le bouton **Profils** de Polypode envoie les réglages de Polypode au groupe, comme le bouton rouge « Envoyer au groupe » (même confirmation). En interface manette, le clic droit ouvre un petit menu.
 
 `3.19.1` : « Envoyer au groupe » trouvait « aucun personnage » alors que le groupe était bien formé : les membres du groupe sont maintenant retrouvés par leur fiche Polypode, sans attendre leur annonce de connexion.
