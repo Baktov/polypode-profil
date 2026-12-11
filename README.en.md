@@ -136,10 +136,15 @@ Polypode and all its addons.
 
 For an addon **without export** (no string, no profile management): in **New**, the type
 **Addon settings (direct write)** lists the loaded addons that keep settings (except Polypode and
-Blizzard). Picking one captures its settings as they are, those its `.toc` declares:
+Blizzard). Picking one captures its settings as they are:
 
-- the **account** ones (`SavedVariables`), shared by all characters of the account;
-- those of the **current character** (`SavedVariablesPerCharacter`).
+- the **account** ones, shared by all characters of the account;
+- those of the **current character**.
+
+The game does not give the list of an addon's settings. Profiles therefore takes the tables whose
+name starts with the addon's folder name (`EllesmereTargetMarkers` → `EllesmereTargetMarkersDB`),
+with no window or code. The profile tooltip lists the tables taken. An addon that names its
+settings differently is not found.
 
 The profile is filed under the current character. An addon with settings that are too large (over
 512 KB) is refused: use its own export instead.
@@ -155,8 +160,8 @@ reads them when it starts.
 
 - The addon must be **enabled and loaded** where you apply: the game only saves the settings of
   loaded addons. For a disabled addon, the write would be lost: Profiles refuses.
-- Only the tables the addon still declares are written. A table it dropped since the capture is
-  reported and left aside.
+- Only the tables that really belong to this addon are written, never a window or code. The others
+  are reported and left aside.
 - The profiles of addons that manage them (AceDB for example) are filed by character name: on
   another account, the profiles arrive, but you may have to pick the profile in the addon.
 - An addon that rewrites its settings when leaving the game could undo the write: try it once

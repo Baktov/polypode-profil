@@ -144,10 +144,15 @@ WoW »), pour Polypode et tous ses addons.
 
 Pour un addon **sans export** (ni chaîne, ni gestion de profils) : dans **Nouveau**, le genre
 **Réglages d'un addon (écriture directe)** liste les addons chargés qui gardent des réglages
-(hors Polypode et Blizzard). En choisir un capture tels quels ses réglages, ceux que son `.toc` déclare :
+(hors Polypode et Blizzard). En choisir un capture tels quels ses réglages :
 
-- ceux du **compte** (`SavedVariables`), communs à tous les personnages du compte ;
-- ceux du **personnage joué** (`SavedVariablesPerCharacter`).
+- ceux du **compte**, communs à tous les personnages du compte ;
+- ceux du **personnage joué**.
+
+Le jeu ne donne pas la liste des réglages d'un addon. Profil prend donc les tables dont le nom
+commence par le nom du dossier de l'addon (`EllesmereTargetMarkers` → `EllesmereTargetMarkersDB`),
+sans fenêtre ni code. L'infobulle du profil liste les tables prises. Un addon qui nomme ses
+réglages autrement n'est pas trouvé.
 
 Le profil est rangé sous le personnage joué. Un addon aux réglages trop volumineux (plus de 512 Ko)
 est refusé : passez alors par son propre export.
@@ -163,8 +168,8 @@ et l'addon les relit au démarrage.
 
 - L'addon doit être **activé et chargé** là où l'on applique : le jeu n'enregistre que les réglages
   des addons chargés. Pour un addon désactivé, l'écriture serait perdue : Profil refuse.
-- Seules les tables que l'addon déclare encore sont écrites. Une table qu'il a abandonnée depuis la
-  capture est signalée et laissée de côté.
+- Seules les tables qui reviennent bien à cet addon sont écrites, jamais une fenêtre ni du code. Les
+  autres sont signalées et laissées de côté.
 - Les profils des addons qui en gèrent (AceDB par exemple) sont rangés par nom de personnage : sur un
   autre compte, les profils arrivent, mais il faut parfois choisir le profil dans l'addon.
 - Un addon qui réécrirait ses réglages en quittant le jeu pourrait annuler l'écriture : essayez une
@@ -415,6 +420,8 @@ other language).*
 ---
 
 ## Version
+
+`3.18.1` : réglages d'un addon : le menu de capture était vide, car le jeu ne donne pas la liste des réglages d'un addon. Profil prend maintenant les tables dont le nom commence par le nom du dossier de l'addon, sans fenêtre ni code.
 
 `3.18.0` : nouveau genre **Réglages d'un addon (écriture directe)**, pour les addons sans export. Il capture les réglages d'un addon chargé (compte et personnage joué), puis les réécrit sur un autre compte ou personnage où l'addon est activé, avant un rechargement.
 

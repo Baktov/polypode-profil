@@ -4,10 +4,17 @@ local _, ns = ...
 local P = Polypode
 local L = ns.L
 
--- Pour les addons sans export : on capture les tables que l'addon déclare dans son .toc
--- (## SavedVariables : réglages du compte ; ## SavedVariablesPerCharacter : réglages du personnage
--- joué), et on les réécrit telles quelles en mémoire sur un autre compte ou personnage, puis on
--- recharge : le jeu enregistre alors ces tables et l'addon les relit au démarrage.
+-- Pour les addons sans export : on capture les tables de réglages d'un addon chargé, et on les
+-- réécrit telles quelles en mémoire sur un autre compte ou personnage, puis on recharge : le jeu
+-- enregistre alors ces tables (chacune dans son fichier, du compte ou du personnage joué, selon ce
+-- que l'addon déclare) et l'addon les relit au démarrage.
+--
+-- Le jeu ne donne pas la liste des SavedVariables d'un addon (GetAddOnMetadata refuse le champ
+-- « SavedVariables », vérifié en jeu, 3.18.0). Tables retenues : les globales dont le nom commence
+-- par le nom du dossier de l'addon (lettres et chiffres, sans casse : EllesmereTargetMarkers →
+-- EllesmereTargetMarkersDB), attribuées à l'addon au nom le plus long qui correspond
+-- (EllesmereUI_WindToolsDB → EllesmereUI_WindTools, pas EllesmereUI), et qui ne contiennent ni
+-- fonction ni cadre (une SavedVariable n'en contient jamais : écarte les fenêtres et le code).
 --
 -- L'addon doit être ACTIVÉ et chargé là où l'on applique : le jeu n'enregistre que les
 -- SavedVariables des addons chargés (écrites pour un addon désactivé, elles seraient perdues).
@@ -15,18 +22,25 @@ local L = ns.L
 -- référence vers elles, voit les nouvelles valeurs jusqu'au rechargement.
 --
 -- Chaîne (jamais traduite, relue à l'import) :
---   Polypode variables v1
+--   Polypode variables v2
 --   addon=EllesmereTargetMarkers
 --   # personnage : Nom-Royaume
---   compte.EllesmereTargetMarkersDB={["locked"]=true,["scale"]=0.7,...}
---   personnage.UneTableDuPersonnage={...}
+--   EllesmereTargetMarkersDB={["locked"]=true,["scale"]=0.7,...}
 -- Valeurs écrites et relues par ns.SerializeValue / ns.ParseValueText (Reglages.lua : sous-ensemble
 -- de Lua, jamais exécuté).
 
-local HEADER = "Polypode variables v1"
-local SCOPE_ACCOUNT, SCOPE_CHAR = "compte", "personnage"
+local HEADER = "Polypode variables v2"
 -- Au-delà, la chaîne ferait ramer la zone de texte et la synchro entre clients.
 local MAX_TEXT = 512 * 1024
+-- Nom de dossier normalisé plus court : ignoré (trop de globales lui correspondraient par hasard).
+local MIN_NAME = 4
+-- Nombre de valeurs parcourues au plus pour vérifier une table (au-delà : écartée, trop grosse).
+local MAX_NODES = 200000
+
+local function IsLoaded(addon)
+	local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded
+	return isLoaded and isLoaded(addon) and true or false
+end
 
 local function GetMetadata(addon, field)
 	local getMetadata = C_AddOns and C_AddOns.GetAddOnMetadata
@@ -37,37 +51,9 @@ local function GetMetadata(addon, field)
 	return ok and value or nil
 end
 
-local function IsLoaded(addon)
-	local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded
-	return isLoaded and isLoaded(addon) and true or false
-end
-
--- Noms de variables d'une ligne du .toc (« A, B »), dans l'ordre.
-local function SplitVars(value)
-	local list = {}
-	for name in tostring(value or ""):gmatch("[^,%s]+") do
-		if name:match("^[%a_][%w_]*$") then
-			list[#list + 1] = name
-		end
-	end
-	return list
-end
-
--- Tables déclarées par l'addon : { compte = { noms }, personnage = { noms } }.
-local function DeclaredVars(addon)
-	return {
-		[SCOPE_ACCOUNT] = SplitVars(GetMetadata(addon, "SavedVariables")),
-		[SCOPE_CHAR] = SplitVars(GetMetadata(addon, "SavedVariablesPerCharacter")),
-	}
-end
-
-local function IsDeclared(declared, scope, var)
-	for _, name in ipairs(declared[scope] or {}) do
-		if name == var then
-			return true
-		end
-	end
-	return false
+-- Nom réduit à ses lettres et chiffres, en minuscules (« EllesmereUI_WindTools » → « ellesmereuiwindtools »).
+local function Normalize(name)
+	return (name:gsub("[^%w]", "")):lower()
 end
 
 -- Addons exclus : Polypode et ses modules (genre « Polypode », qui écarte leurs données) et ceux de
@@ -86,20 +72,105 @@ local function AddonTitle(addon)
 	return title ~= "" and title or addon
 end
 
--- Addons chargés qui déclarent des SavedVariables, triés par titre (menu « Nouveau ») :
--- { { addon = "EllesmereTargetMarkers", label = "Ellesmere Target Markers" }, ... }.
-function ns.AddonVarsList()
+-- Vrai si la table ne contient que des chaînes, nombres, booléens et tables (comme une
+-- SavedVariable) : ni fonction, ni cadre (userdata en [0], métatable de la table elle-même), ni
+-- trop de valeurs.
+local function IsPlainTable(root)
+	if getmetatable(root) ~= nil then
+		return false
+	end
+	local seen, stack, nodes = { [root] = true }, { root }, 0
+	while #stack > 0 do
+		local current = table.remove(stack)
+		for key, value in pairs(current) do
+			nodes = nodes + 1
+			if nodes > MAX_NODES then
+				return false
+			end
+			local keyKind, kind = type(key), type(value)
+			if keyKind ~= "string" and keyKind ~= "number" and keyKind ~= "boolean" then
+				return false
+			end
+			if kind == "table" then
+				-- Pas de refus sur une métatable intérieure : AceDB en pose pour ses valeurs par
+				-- défaut ; une fenêtre se trahit par son userdata en [0], refusé plus bas.
+				if not seen[value] then
+					seen[value] = true
+					stack[#stack + 1] = value
+				end
+			elseif kind ~= "string" and kind ~= "number" and kind ~= "boolean" then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+-- Addons chargés (hors exclus), par nom normalisé : { [normalisé] = dossier }, et longueurs des
+-- noms normalisés, de la plus grande à la plus petite.
+local function LoadedAddons()
 	local getNum = C_AddOns and C_AddOns.GetNumAddOns
 	local getInfo = C_AddOns and C_AddOns.GetAddOnInfo
-	local list = {}
+	local byName, lengths, seenLength = {}, {}, {}
 	for index = 1, (getNum and getInfo and getNum() or 0) do
 		local addon = getInfo(index)
 		if type(addon) == "string" and not Excluded(addon) and IsLoaded(addon) then
-			local declared = DeclaredVars(addon)
-			if #declared[SCOPE_ACCOUNT] + #declared[SCOPE_CHAR] > 0 then
-				list[#list + 1] = { addon = addon, label = AddonTitle(addon) }
+			local key = Normalize(addon)
+			if #key >= MIN_NAME then
+				byName[key] = addon
+				if not seenLength[#key] then
+					seenLength[#key] = true
+					lengths[#lengths + 1] = #key
+				end
 			end
 		end
+	end
+	table.sort(lengths, function(a, b)
+		return a > b
+	end)
+	return byName, lengths
+end
+
+-- Addon auquel revient une globale (nom le plus long qui en est le début), ou nil.
+local function OwnerOf(name, byName, lengths)
+	local key = Normalize(name)
+	for _, length in ipairs(lengths) do
+		if length <= #key then
+			local addon = byName[key:sub(1, length)]
+			if addon then
+				return addon
+			end
+		end
+	end
+	return nil
+end
+
+-- Tables de réglages de chaque addon chargé : { [dossier] = { noms triés } } (un seul passage sur
+-- les globales). Seules les tables simples (IsPlainTable) sont gardées.
+local function SettingsTables()
+	local byName, lengths = LoadedAddons()
+	local result = {}
+	for name, value in pairs(_G) do
+		if type(value) == "table" and type(name) == "string" and name:match("^[%a_][%w_]*$") then
+			local addon = OwnerOf(name, byName, lengths)
+			if addon and IsPlainTable(value) then
+				result[addon] = result[addon] or {}
+				table.insert(result[addon], name)
+			end
+		end
+	end
+	for _, names in pairs(result) do
+		table.sort(names)
+	end
+	return result
+end
+
+-- Addons chargés qui ont des tables de réglages, triés par titre (menu « Nouveau ») :
+-- { { addon = "EllesmereTargetMarkers", label = "Ellesmere Target Markers" }, ... }.
+function ns.AddonVarsList()
+	local list = {}
+	for addon in pairs(SettingsTables()) do
+		list[#list + 1] = { addon = addon, label = AddonTitle(addon) }
 	end
 	table.sort(list, function(a, b)
 		return a.label:lower() < b.label:lower()
@@ -109,25 +180,20 @@ end
 
 -- CAPTURE ------------------------------------------------------------------------------------
 
--- Réglages actuels de l'addon (compte et personnage joué) : texte et nom du profil, ou nil et la raison.
+-- Réglages actuels de l'addon : texte et nom du profil, ou nil et la raison.
 function ns.ExportAddonVars(addon)
 	if not IsLoaded(addon) then
 		return nil, L["%s n'est pas chargé."]:format(addon)
 	end
-	local declared = DeclaredVars(addon)
+	local names = SettingsTables()[addon] or {}
 	local lines = { HEADER, "addon=" .. addon, "# personnage : " .. P.GetCharKey() }
-	local count = 0
-	for _, scope in ipairs({ SCOPE_ACCOUNT, SCOPE_CHAR }) do
-		for _, var in ipairs(declared[scope]) do
-			local value = _G[var]
-			local text = value ~= nil and ns.SerializeValue(value)
-			if text then
-				lines[#lines + 1] = scope .. "." .. var .. "=" .. text
-				count = count + 1
-			end
+	for _, name in ipairs(names) do
+		local text = ns.SerializeValue(_G[name])
+		if text then
+			lines[#lines + 1] = name .. "=" .. text
 		end
 	end
-	if count == 0 then
+	if #lines == 3 then
 		return nil, L["Aucun réglage enregistré pour %s."]:format(AddonTitle(addon))
 	end
 	local text = table.concat(lines, "\n")
@@ -141,7 +207,7 @@ end
 
 -- LECTURE ------------------------------------------------------------------------------------
 
--- Chaîne relue : { addon, origin, entries = { { scope, var, value } } } ; ou nil et la raison.
+-- Chaîne relue : { addon, origin, entries = { { var, value } } } ; ou nil et la raison.
 local function Parse(text)
 	text = tostring(text or ""):gsub("\r", "")
 	if text:match("^[^\n]*") ~= HEADER then
@@ -155,13 +221,11 @@ local function Parse(text)
 			result.addon = addon
 		elseif origin then
 			result.origin = origin
-		elseif line ~= HEADER then
-			local scope, var, rest = line:match("^(%a+)%.([%a_][%w_]*)=(.*)$")
-			if scope == SCOPE_ACCOUNT or scope == SCOPE_CHAR then
-				local value = ns.ParseValueText(rest)
-				if value ~= nil then
-					result.entries[#result.entries + 1] = { scope = scope, var = var, value = value }
-				end
+		elseif line ~= HEADER and not line:match("^#") then
+			local var, rest = line:match("^([%a_][%w_]*)=(.*)$")
+			local value = var and ns.ParseValueText(rest)
+			if value ~= nil then
+				result.entries[#result.entries + 1] = { var = var, value = value }
 			end
 		end
 	end
@@ -179,13 +243,10 @@ function ns.AddonVarsAddon(text)
 	return tostring(text or ""):match("\naddon=([^\n\r]+)")
 end
 
--- Noms des tables d'une portée, séparés par des virgules.
-local function VarNames(parsed, scope)
+local function VarNames(parsed)
 	local names = {}
 	for _, entry in ipairs(parsed.entries) do
-		if entry.scope == scope then
-			names[#names + 1] = entry.var
-		end
+		names[#names + 1] = entry.var
 	end
 	return names
 end
@@ -196,14 +257,10 @@ function ns.AddonVarsDetails(text)
 	if not parsed then
 		return nil
 	end
-	local lines = { L["Addon : %s"]:format(AddonTitle(parsed.addon)) }
-	local account, char = VarNames(parsed, SCOPE_ACCOUNT), VarNames(parsed, SCOPE_CHAR)
-	if #account > 0 then
-		lines[#lines + 1] = L["Compte : %s"]:format(table.concat(account, ", "))
-	end
-	if #char > 0 then
-		lines[#lines + 1] = L["Personnage : %s"]:format(table.concat(char, ", "))
-	end
+	local lines = {
+		L["Addon : %s"]:format(AddonTitle(parsed.addon)),
+		L["Tables : %s"]:format(table.concat(VarNames(parsed), ", ")),
+	}
 	if parsed.origin then
 		lines[#lines + 1] = L["Capturés sur %s"]:format(parsed.origin)
 	end
@@ -219,23 +276,14 @@ function ns.AddonVarsConfirm(profile)
 	if not parsed then
 		return L["Ce n'est pas un profil de réglages d'addon."]
 	end
-	local account, char = #VarNames(parsed, SCOPE_ACCOUNT), #VarNames(parsed, SCOPE_CHAR)
-	local scope
-	if account > 0 and char > 0 then
-		scope = L["ceux du compte (tous les personnages de ce compte) et ceux du personnage joué"]
-	elseif account > 0 then
-		scope = L["ceux du compte (tous les personnages de ce compte)"]
-	else
-		scope = L["ceux du personnage joué"]
-	end
-	return L["Les réglages de %s vont être remplacés : %s. L'addon doit rester activé ; l'interface sera rechargée ensuite."]
-		:format(AddonTitle(parsed.addon), scope)
+	return L["Les réglages de %s vont être remplacés : ceux du compte pour tous ses personnages, ceux propres à un personnage sur le personnage joué. L'addon doit rester activé ; l'interface sera rechargée ensuite."]
+		:format(AddonTitle(parsed.addon))
 end
 
 -- APPLICATION --------------------------------------------------------------------------------
 
--- Remplace une SavedVariable : sur place si l'ancienne et la nouvelle valeur sont des tables (les
--- références gardées par l'addon restent bonnes), sinon par affectation.
+-- Remplace une table de réglages : sur place si l'ancienne et la nouvelle valeur sont des tables
+-- (les références gardées par l'addon restent bonnes), sinon par affectation.
 local function Replace(var, value)
 	local current = _G[var]
 	if type(current) == "table" and type(value) == "table" then
@@ -249,7 +297,8 @@ local function Replace(var, value)
 end
 
 -- Écrit les réglages dans les tables de l'addon chargé : ok, message, rechargement nécessaire ; ou
--- nil et la raison. Seules les tables que l'addon déclare encore, dans la même portée, sont écrites.
+-- nil et la raison. Une table n'est écrite que si son nom revient bien à cet addon ici et si sa
+-- valeur actuelle est absente ou une table simple (jamais une fenêtre ni du code).
 function ns.ApplyAddonVars(text)
 	local parsed, reason = Parse(text)
 	if not parsed then
@@ -264,10 +313,12 @@ function ns.ApplyAddonVars(text)
 	if not IsLoaded(parsed.addon) then
 		return nil, L["%s n'est pas chargé ici : activez-le avant d'appliquer."]:format(parsed.addon)
 	end
-	local declared = DeclaredVars(parsed.addon)
+	local byName, lengths = LoadedAddons()
 	local written, ignored = 0, {}
 	for _, entry in ipairs(parsed.entries) do
-		if IsDeclared(declared, entry.scope, entry.var) then
+		local current = _G[entry.var]
+		local plain = current == nil or (type(current) == "table" and IsPlainTable(current))
+		if OwnerOf(entry.var, byName, lengths) == parsed.addon and plain then
 			Replace(entry.var, entry.value)
 			written = written + 1
 		else
@@ -275,11 +326,11 @@ function ns.ApplyAddonVars(text)
 		end
 	end
 	if written == 0 then
-		return nil, L["%s ne déclare plus ces réglages : rien n'a été écrit."]:format(AddonTitle(parsed.addon))
+		return nil, L["Aucune de ces tables n'appartient à %s ici : rien n'a été écrit."]:format(AddonTitle(parsed.addon))
 	end
 	local message = L["%d table(s) de réglages de %s écrite(s)."]:format(written, AddonTitle(parsed.addon))
 	if #ignored > 0 then
-		message = message .. " " .. L["Ignorées (plus déclarées par l'addon) : %s."]:format(table.concat(ignored, ", "))
+		message = message .. " " .. L["Ignorées : %s."]:format(table.concat(ignored, ", "))
 	end
 	return true, message, true
 end
