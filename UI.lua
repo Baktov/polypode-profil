@@ -1354,7 +1354,7 @@ local function AskSendToGroup()
 	end
 	local keys = ns.GroupPolypodeTargets()
 	if #keys == 0 then
-		Notify(L["Aucun personnage du groupe n'a Polypode connecté."])
+		Notify(L["Aucun personnage du groupe n'est connu de Polypode."])
 		return
 	end
 	local names = {}

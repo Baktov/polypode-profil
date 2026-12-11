@@ -145,8 +145,8 @@ WoW »), pour Polypode et tous ses addons.
 Le bouton rouge **Envoyer au groupe** (à droite de « Sauvegarde… ») envoie tout de suite les
 réglages et positions **actuels** de Polypode et de ses addons, sans passer par un profil :
 
-- les destinataires sont les personnages **du groupe** qui ont Polypode connecté (vos comptes et
-  les comptes autorisés) ;
+- les destinataires sont les personnages **du groupe** connus de Polypode (vos comptes et les
+  comptes autorisés) ; un personnage sans Polypode Profil 3.19 ne répond pas ;
 - une confirmation les nomme d'abord : « Attention : les paramétrages de Polypode de … vont être
   écrasés » ;
 - chacun applique les réglages aussitôt (à la sortie du combat s'il y est), comme l'icône d'un profil
@@ -440,6 +440,8 @@ other language).*
 ---
 
 ## Version
+
+`3.19.1` : « Envoyer au groupe » trouvait « aucun personnage » alors que le groupe était bien formé : les membres du groupe sont maintenant retrouvés par leur fiche Polypode, sans attendre leur annonce de connexion.
 
 `3.19.0` : bouton rouge **Envoyer au groupe**, à droite de « Sauvegarde… » : les réglages et positions actuels de Polypode et de ses addons partent aux personnages du groupe qui ont Polypode connecté, après une confirmation qui les nomme. Chacun les applique aussitôt (à la sortie du combat s'il y est), puis se voit proposer de recharger. Fenêtre de 920 de large au moins.
 

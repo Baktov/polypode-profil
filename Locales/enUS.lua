@@ -460,7 +460,7 @@ P.AddTranslations(ns.L, "enUS", {
 	["Réglages de Polypode appliqués chez %s."] = "Polypode settings applied on %s.",
 	["Réglages de Polypode refusés ou non appliqués chez %s."] = "Polypode settings refused or not applied on %s.",
 	["Envoyer"] = "Send",
-	["Aucun personnage du groupe n'a Polypode connecté."] = "No character in the group has Polypode online.",
+	["Aucun personnage du groupe n'est connu de Polypode."] = "No character in the group is known to Polypode.",
 	["Attention : les paramétrages de Polypode de %s vont être écrasés par ceux de ce personnage (réglages et positions de Polypode et de ses addons). Chacun se verra ensuite proposer de recharger son interface."] = "Warning: the Polypode settings of %s will be overwritten by those of this character (settings and positions of Polypode and its addons). Each will then be offered to reload their interface.",
 	["Envoyer au groupe"] = "Send to group",
 	["Envoie tout de suite les réglages et positions actuels de Polypode et de ses addons aux personnages du groupe qui ont Polypode connecté (vos comptes et les comptes autorisés) : ils remplacent les leurs, puis chacun se voit proposer de recharger. Confirmation d'abord. Hors combat."] = "Immediately sends the current settings and positions of Polypode and its addons to the group characters that have Polypode online (your accounts and authorised accounts): they replace theirs, then each is offered to reload. Confirmation first. Out of combat.",

@@ -137,8 +137,8 @@ Polypode and all its addons.
 The red **Send to group** button (right of "Backup…") immediately sends the **current** settings
 and positions of Polypode and its addons, without going through a profile:
 
-- the recipients are the characters **of the group** that have Polypode online (your accounts and
-  authorised accounts);
+- the recipients are the characters **of the group** known to Polypode (your accounts and authorised
+  accounts); a character without Polypode Profiles 3.19 does not answer;
 - a confirmation names them first: "Warning: the Polypode settings of … will be overwritten";
 - each applies the settings at once (when combat ends if in combat), like the icon of a "Polypode"
   profile: account settings, and character settings on the receiving character; the data is not

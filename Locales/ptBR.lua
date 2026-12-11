@@ -460,7 +460,7 @@ P.AddTranslations(ns.L, "ptBR", {
 	["Réglages de Polypode appliqués chez %s."] = "Configurações do Polypode aplicadas em %s.",
 	["Réglages de Polypode refusés ou non appliqués chez %s."] = "Configurações do Polypode recusadas ou não aplicadas em %s.",
 	["Envoyer"] = "Enviar",
-	["Aucun personnage du groupe n'a Polypode connecté."] = "Nenhum personagem do grupo tem o Polypode conectado.",
+	["Aucun personnage du groupe n'est connu de Polypode."] = "Nenhum personagem do grupo é conhecido pelo Polypode.",
 	["Attention : les paramétrages de Polypode de %s vont être écrasés par ceux de ce personnage (réglages et positions de Polypode et de ses addons). Chacun se verra ensuite proposer de recharger son interface."] = "Atenção: as configurações do Polypode de %s serão substituídas pelas deste personagem (configurações e posições do Polypode e de seus addons). Depois, cada um poderá recarregar sua interface.",
 	["Envoyer au groupe"] = "Enviar ao grupo",
 	["Envoie tout de suite les réglages et positions actuels de Polypode et de ses addons aux personnages du groupe qui ont Polypode connecté (vos comptes et les comptes autorisés) : ils remplacent les leurs, puis chacun se voit proposer de recharger. Confirmation d'abord. Hors combat."] = "Envia imediatamente as configurações e posições atuais do Polypode e de seus addons aos personagens do grupo que têm o Polypode conectado (suas contas e as contas autorizadas): elas substituem as deles e depois cada um poderá recarregar. Confirmação primeiro. Fora de combate.",

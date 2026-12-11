@@ -440,10 +440,14 @@ local function GroupUnits()
 	return units
 end
 
--- Clé de roster (Nom-Royaume) d'une unité, ou nil.
+-- Clé de roster d'une unité (fiche de Polypode : P.KeyForUnit, qui compare royaumes, noms de
+-- famille et écarte les noms secrets), ou nil si elle n'est pas dans le roster.
 local function UnitKey(unit)
 	if not (UnitExists(unit) and UnitIsPlayer(unit)) then
 		return nil
+	end
+	if P.KeyForUnit then
+		return P.KeyForUnit(unit)
 	end
 	local name, realm = P.UnitNameParts(unit)
 	if not name or name == "" then
@@ -452,12 +456,16 @@ local function UnitKey(unit)
 	return P.GetCharKey(name, realm or P.GetPlayerRealm())
 end
 
--- Personnages du groupe qui ont Polypode connecté (clés triées), soi exclu.
+-- Personnages du groupe connus de Polypode (fiche dans le roster), clés triées, soi exclu. Pas de
+-- condition « annoncé pendant la session » (P.IsCharacterOnline) : un membre du groupe est
+-- connecté, et Polypode lui écrit de même (Sync.lua) ; un personnage sans Profil 3.19 ne répond
+-- simplement pas (pas d'accusé « appliqués chez … »).
 function ns.GroupPolypodeTargets()
-	local keys = {}
+	local keys, seen = {}, {}
 	for _, unit in ipairs(GroupUnits()) do
 		local key = UnitKey(unit)
-		if key and key ~= P.GetCharKey() and P.IsCharacterOnline and P.IsCharacterOnline(key) then
+		if key and key ~= P.GetCharKey() and not seen[key] then
+			seen[key] = true
 			keys[#keys + 1] = key
 		end
 	end
