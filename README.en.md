@@ -132,6 +132,36 @@ only read their settings when loading, a window offers to reload the interface (
 is also part of the **backup of several types** (checked by default) and of its "Apply all": a single orange box, at the top of the panel (above "WoW settings"), for
 Polypode and all its addons.
 
+### Addon settings (direct write)
+
+For an addon **without export** (no string, no profile management): in **New**, the type
+**Addon settings (direct write)** lists the loaded addons that keep settings (except Polypode and
+Blizzard). Picking one captures its settings as they are, those its `.toc` declares:
+
+- the **account** ones (`SavedVariables`), shared by all characters of the account;
+- those of the **current character** (`SavedVariablesPerCharacter`).
+
+The profile is filed under the current character. An addon with settings that are too large (over
+512 KB) is refused: use its own export instead.
+
+The row icon (the addon's) **writes** these settings, after confirmation and out of combat, on the
+account or character you are playing:
+
+- the account ones apply to **all characters of that account**;
+- the character ones, to the **current character** only: log in on each of the others.
+
+Then a window offers to reload the interface: the game then saves the new settings, and the addon
+reads them when it starts.
+
+- The addon must be **enabled and loaded** where you apply: the game only saves the settings of
+  loaded addons. For a disabled addon, the write would be lost: Profiles refuses.
+- Only the tables the addon still declares are written. A table it dropped since the capture is
+  reported and left aside.
+- The profiles of addons that manage them (AceDB for example) are filed by character name: on
+  another account, the profiles arrive, but you may have to pick the profile in the addon.
+- An addon that rewrites its settings when leaving the game could undo the write: try it once
+  before relying on it.
+
 ### Backing up several types at once
 
 > Third-party addons: going through Polypode Profiles is **always less good than the addon's own

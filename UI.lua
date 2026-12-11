@@ -422,6 +422,19 @@ local CAPTURES = {
 			end)
 		end
 	end,
+	-- Un bouton par addon chargé qui déclare des SavedVariables ; rangé sous le personnage joué
+	-- (la capture prend aussi ses réglages de personnage).
+	addonvars = function(menu, done)
+		local list = ns.AddonVarsList()
+		if #list == 0 then
+			menu:CreateTitle(L["Aucun addon chargé avec des réglages."])
+		end
+		for _, entry in ipairs(list) do
+			menu:CreateButton(entry.label, function()
+				Run(done, true, ns.ExportAddonVars, entry.addon)
+			end)
+		end
+	end,
 	transmog = function(menu, done)
 		menu:CreateButton(L["Apparence actuelle"], function()
 			ns.ExportCurrentAppearance(function(text, reason)
@@ -951,6 +964,30 @@ local ROW_ACTIONS = {
 			return ok, message
 		end,
 	},
+	addonvars = {
+		texture = "Interface\\Icons\\INV_Misc_Note_01", -- repli : l'icône de l'addon du profil (## IconTexture)
+		iconFor = function(profile)
+			local addon = ns.AddonVarsAddon(profile.text)
+			return addon and ns.AddonIcon(addon) or nil
+		end,
+		title = L["Écrire ces réglages dans l'addon"],
+		tooltip = L["Remplace les réglages de l'addon par ceux du profil : ceux du compte (tous les personnages "
+			.. "de ce compte) et ceux du personnage joué, puis propose de recharger l'interface. L'addon doit "
+			.. "être activé et chargé ici. Hors combat."],
+		hint = L["écrire les réglages dans l'addon (rechargement ensuite)"],
+		confirm = function(profile)
+			return ns.AddonVarsConfirm(profile)
+		end,
+		run = function(profile)
+			local ok, message, needsReload = ns.ApplyAddonVars(profile.text)
+			if ok and needsReload then
+				return ok, message, function()
+					ShowReload(message)
+				end
+			end
+			return ok, message
+		end,
+	},
 	transmog = {
 		atlas = "lootroll-toast-icon-transmog",
 		texture = "Interface\\Icons\\INV_Chest_Cloth_17",
@@ -1295,6 +1332,9 @@ end
 local KIND_DETAILS = {
 	polypode = function(text)
 		return ns.PolypodeDetails(text)
+	end,
+	addonvars = function(text)
+		return ns.AddonVarsDetails(text)
 	end,
 	elvui = function(text)
 		return ns.ElvUIDetails(text)

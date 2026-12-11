@@ -74,6 +74,8 @@ ns.KINDS = {
 	{ key = "tlm", label = "TalentLoadoutManager", group = "apply", family = "addon", prefix = true }, -- Interfaces.lua
 	-- game : jeu auquel le genre est réservé, affiché « [Forever] » dans l'aide.
 	{ key = "naowhforever", label = "Naowh Forever", group = "apply", family = "addon", prefix = true, game = "Forever" }, -- Interfaces.lua
+	-- Tout addon sans export : ses SavedVariables écrites directement (compte et personnage joué).
+	{ key = "addonvars", label = L["Réglages d'un addon (écriture directe)"], group = "apply", family = "addon" }, -- Variables.lua
 	{ key = "editmode", label = L["Mode Édition"], group = "copy", family = "essential" },
 	{ key = "talents", label = L["Talents"], group = "copy", family = "client" },
 	{ key = "myslots", label = "MySlots", group = "paste", family = "addon", prefix = true },

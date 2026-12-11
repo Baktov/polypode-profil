@@ -20,6 +20,10 @@ local L = ns.L
 
 local HEADER = "Polypode réglages v1"
 
+-- Profondeur des tables écrites et relues (les réglages d'addons tiers, Variables.lua, peuvent être
+-- plus imbriqués que ceux de Polypode).
+local MAX_DEPTH = 40
+
 -- Tables relues, dans l'ordre de la chaîne. char = table par personnage (appliquée au personnage
 -- joué) ; skip = clés de données ou d'état interne, jamais capturées ; only = seules clés gardées.
 -- Laissées de côté en entier : données (PolypodeHistoireData, PolypodeHistoireChar, PolypodeSuiviData,
@@ -100,7 +104,7 @@ local function Serialize(value, depth)
 		return NumberText(value)
 	elseif kind == "boolean" then
 		return value and "true" or "false"
-	elseif kind == "table" and depth < 20 then
+	elseif kind == "table" and depth < MAX_DEPTH then
 		local keys = {}
 		for key in pairs(value) do
 			local keyKind = type(key)
@@ -195,35 +199,38 @@ local function SkipSpaces(text, pos)
 	return text:find("[^ \t]", pos) or #text + 1
 end
 
+-- Par morceaux entre guillemets et barres obliques inverses (rapide sur les longues chaînes des
+-- réglages d'addons, Variables.lua).
 local function ParseString(text, pos)
 	local parts, i = {}, pos + 1
-	while i <= #text do
-		local c = text:sub(i, i)
-		if c == '"' then
-			return table.concat(parts), i + 1
-		elseif c == "\\" then
-			local digits = text:match("^%d%d%d", i + 1)
-			if digits then
-				local code = tonumber(digits)
-				if code > 255 then
-					return nil
-				end
-				parts[#parts + 1] = string.char(code)
-				i = i + 4
-			else
-				local nextChar = text:sub(i + 1, i + 1)
-				if nextChar ~= "\\" and nextChar ~= '"' then
-					return nil
-				end
-				parts[#parts + 1] = nextChar
-				i = i + 2
+	while true do
+		local special = text:find('["\\]', i)
+		if not special then
+			return nil
+		end
+		if special > i then
+			parts[#parts + 1] = text:sub(i, special - 1)
+		end
+		if text:sub(special, special) == '"' then
+			return table.concat(parts), special + 1
+		end
+		local digits = text:match("^%d%d%d", special + 1)
+		if digits then
+			local code = tonumber(digits) or 256
+			if code > 255 then
+				return nil
 			end
+			parts[#parts + 1] = string.char(code)
+			i = special + 4
 		else
-			parts[#parts + 1] = c
-			i = i + 1
+			local nextChar = text:sub(special + 1, special + 1)
+			if nextChar ~= "\\" and nextChar ~= '"' then
+				return nil
+			end
+			parts[#parts + 1] = nextChar
+			i = special + 2
 		end
 	end
-	return nil
 end
 
 function ParseValue(text, pos, depth)
@@ -232,7 +239,7 @@ function ParseValue(text, pos, depth)
 	if c == '"' then
 		return ParseString(text, pos)
 	elseif c == "{" then
-		if depth >= 20 then
+		if depth >= MAX_DEPTH then
 			return nil
 		end
 		local result = {}
@@ -271,6 +278,20 @@ function ParseValue(text, pos, depth)
 	local number = text:match("^-?[%d%.]+[eE]?[-+]?%d*", pos)
 	if number and tonumber(number) then
 		return tonumber(number), pos + #number
+	end
+	return nil
+end
+
+-- Partagés avec Variables.lua (réglages d'un addon quelconque) : valeur en texte (nil si elle ne
+-- s'écrit pas) ; valeur relue d'un texte entier (nil s'il est illisible ou s'il reste des caractères).
+function ns.SerializeValue(value)
+	return Serialize(value, 0)
+end
+
+function ns.ParseValueText(text)
+	local value, pos = ParseValue(text, 1, 0)
+	if value ~= nil and SkipSpaces(text, pos) > #text then
+		return value
 	end
 	return nil
 end

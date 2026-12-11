@@ -140,6 +140,36 @@ relisant leurs réglages qu'au chargement, une fenêtre propose de recharger l'i
 de son « Tout appliquer » : une seule case, orange, en tête du panneau (au-dessus de « Réglages de
 WoW »), pour Polypode et tous ses addons.
 
+### Réglages d'un addon (écriture directe)
+
+Pour un addon **sans export** (ni chaîne, ni gestion de profils) : dans **Nouveau**, le genre
+**Réglages d'un addon (écriture directe)** liste les addons chargés qui gardent des réglages
+(hors Polypode et Blizzard). En choisir un capture tels quels ses réglages, ceux que son `.toc` déclare :
+
+- ceux du **compte** (`SavedVariables`), communs à tous les personnages du compte ;
+- ceux du **personnage joué** (`SavedVariablesPerCharacter`).
+
+Le profil est rangé sous le personnage joué. Un addon aux réglages trop volumineux (plus de 512 Ko)
+est refusé : passez alors par son propre export.
+
+L'icône de la ligne (celle de l'addon) **écrit** ces réglages, après confirmation et hors combat,
+sur le compte ou le personnage où l'on joue :
+
+- ceux du compte valent pour **tous les personnages de ce compte** ;
+- ceux du personnage, pour le **personnage joué** seulement : se connecter sur chacun pour les autres.
+
+Puis une fenêtre propose de recharger l'interface : le jeu enregistre alors les nouveaux réglages,
+et l'addon les relit au démarrage.
+
+- L'addon doit être **activé et chargé** là où l'on applique : le jeu n'enregistre que les réglages
+  des addons chargés. Pour un addon désactivé, l'écriture serait perdue : Profil refuse.
+- Seules les tables que l'addon déclare encore sont écrites. Une table qu'il a abandonnée depuis la
+  capture est signalée et laissée de côté.
+- Les profils des addons qui en gèrent (AceDB par exemple) sont rangés par nom de personnage : sur un
+  autre compte, les profils arrivent, mais il faut parfois choisir le profil dans l'addon.
+- Un addon qui réécrirait ses réglages en quittant le jeu pourrait annuler l'écriture : essayez une
+  fois avant de compter dessus.
+
 ### Sauvegarder plusieurs genres d'un coup
 
 > Addons tiers : passer par Polypode Profil est **toujours moins bien que la gestion des profils
@@ -385,6 +415,8 @@ other language).*
 ---
 
 ## Version
+
+`3.18.0` : nouveau genre **Réglages d'un addon (écriture directe)**, pour les addons sans export. Il capture les réglages d'un addon chargé (compte et personnage joué), puis les réécrit sur un autre compte ou personnage où l'addon est activé, avant un rechargement.
 
 `3.17.0` : avec Polypode 2.36, les textes de ses fenêtres suivent l'option **Police du thème Polypode** (police du jeu, Alegreya Sans, Arial Narrow ou Fira Sans Light), changée tout de suite. Avec un autre thème, ou une version plus ancienne de Polypode, rien ne change.
 `3.16.3` : avertissement des addons tiers précédé de l'icône « attention » du jeu.
