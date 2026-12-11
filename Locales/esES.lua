@@ -465,4 +465,8 @@ P.AddTranslations(ns.L, "esES", {
 	["Envoyer au groupe"] = "Enviar al grupo",
 	["Envoie tout de suite les réglages et positions actuels de Polypode et de ses addons aux personnages du groupe qui ont Polypode connecté (vos comptes et les comptes autorisés) : ils remplacent les leurs, puis chacun se voit proposer de recharger. Confirmation d'abord. Hors combat."] = "Envía de inmediato los ajustes y posiciones actuales de Polypode y sus addons a los personajes del grupo que tienen Polypode conectado (tus cuentas y las cuentas autorizadas): reemplazan los suyos y luego a cada uno se le propone recargar. Confirmación primero. Fuera de combate.",
 	["Menu des genres : réglages de Polypode, genres capturés en jeu et appliqués par l'icône de la liste, puis genres capturés ou collés, à copier (et réglages d'un addon). Choisir une capture ou « Coller une chaîne » ouvre un nouveau profil de ce genre, pour votre personnage actuel."] = "Menú de tipos: ajustes de Polypode, tipos capturados en el juego y aplicados con el icono de la lista, luego tipos capturados o pegados, para copiar (y ajustes de un addon). Elegir una captura o «Pegar una cadena» abre un nuevo perfil de ese tipo, para tu personaje actual.",
+	["Clic droit : ouvrir les profils, envoyer les réglages de Polypode au groupe."] = "Clic derecho: abrir los perfiles, enviar los ajustes de Polypode al grupo.",
+	["Maj + clic droit : envoyer les réglages de Polypode au groupe (comme le bouton « Envoyer au groupe », avec confirmation)."] = "Mayús + clic derecho: enviar los ajustes de Polypode al grupo (como el botón «Enviar al grupo», con confirmación).",
+	["Ouvrir les profils"] = "Abrir los perfiles",
+	["Envoyer les réglages de Polypode au groupe"] = "Enviar los ajustes de Polypode al grupo",
 })

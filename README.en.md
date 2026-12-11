@@ -149,6 +149,11 @@ and positions of Polypode and its addons, without going through a profile:
 A send that does not come from a group member is refused. Everyone needs Polypode Profiles 3.19.0
 or later.
 
+Shortcut: **Shift + right-click** on Polypode's **Profiles** button (title bar or the floating
+bar's column) does the same send, with the same confirmation, without opening the window. A plain
+right-click opens the window, like a left-click. With the gamepad interface, right-click opens a
+small menu (open profiles, send to group).
+
 ### Addon settings (direct write)
 
 For an addon **without export** (no string, no profile management): in **New**, the type

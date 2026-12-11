@@ -158,6 +158,11 @@ réglages et positions **actuels** de Polypode et de ses addons, sans passer par
 Un envoi qui ne vient pas d'un membre du groupe est refusé. Il faut Polypode Profil 3.19.0 ou
 plus chez chacun.
 
+Raccourci : **Maj + clic droit** sur le bouton **Profils** de Polypode (barre de titre ou colonne
+de la barre flottante) fait le même envoi, avec la même confirmation, sans ouvrir la fenêtre. Le
+clic droit seul ouvre la fenêtre, comme le clic gauche. En interface manette, le clic droit ouvre
+un petit menu (ouvrir les profils, envoyer au groupe).
+
 ### Réglages d'un addon (écriture directe)
 
 Pour un addon **sans export** (ni chaîne, ni gestion de profils) : dans **Nouveau**, le genre
@@ -440,6 +445,8 @@ other language).*
 ---
 
 ## Version
+
+`3.20.0` : **Maj + clic droit** sur le bouton **Profils** de Polypode envoie les réglages de Polypode au groupe, comme le bouton rouge « Envoyer au groupe » (même confirmation). En interface manette, le clic droit ouvre un petit menu.
 
 `3.19.1` : « Envoyer au groupe » trouvait « aucun personnage » alors que le groupe était bien formé : les membres du groupe sont maintenant retrouvés par leur fiche Polypode, sans attendre leur annonce de connexion.
 

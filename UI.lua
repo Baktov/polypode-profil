@@ -2534,17 +2534,51 @@ end
 -- INTÉGRATION À POLYPODE -------------------------------------------------------------------------
 
 if P.AddTitleButton then
-	P.AddTitleButton({
-		text = L["Profils"],
-		width = 60,
-		onClick = function()
-			P.ToggleProfil()
-		end,
-		tooltip = {
+	-- Maj + clic droit (bouton de la fenêtre Polypode et celui de la colonne de la barre
+	-- flottante) : envoi des réglages de Polypode au groupe, comme le bouton rouge « Envoyer au
+	-- groupe » (même confirmation, AskSendToGroup), à la manière de Polypode Data. Clic droit
+	-- seul : ouvre la fenêtre, comme le clic gauche. Interface manette (P.IsGamepadUI, testée
+	-- avant usage) : Maj + clic y est malaisé, le clic droit ouvre un petit menu.
+	local function IsGamepad()
+		return P.IsGamepadUI ~= nil and P.IsGamepadUI()
+	end
+	local function TooltipLines()
+		local lines = {
 			L["Profils"],
 			L["Chaînes d'export du mode Édition, des talents et des addons (EllesmereUI, ElvUI, Baganator, "
 				.. "MySlots, Simple Addon Manager...), gardées pour tous vos personnages."],
-		},
+		}
+		if IsGamepad() then
+			lines[#lines + 1] = L["Clic droit : ouvrir les profils, envoyer les réglages de Polypode au groupe."]
+		else
+			lines[#lines + 1] = L["Maj + clic droit : envoyer les réglages de Polypode au groupe (comme le bouton "
+				.. "« Envoyer au groupe », avec confirmation)."]
+		end
+		return lines
+	end
+	P.AddTitleButton({
+		text = L["Profils"],
+		width = 60,
+		rightClick = true,
+		onClick = function(button, mouseButton)
+			if mouseButton ~= "RightButton" then
+				P.ToggleProfil()
+			elseif IsGamepad() and MenuUtil and MenuUtil.CreateContextMenu then
+				MenuUtil.CreateContextMenu(button, function(_, root)
+					root:CreateTitle(L["Profils"])
+					root:CreateButton(L["Ouvrir les profils"], function()
+						P.ToggleProfil()
+					end)
+					root:CreateButton(L["Envoyer les réglages de Polypode au groupe"], AskSendToGroup)
+				end)
+			elseif IsShiftKeyDown() then
+				AskSendToGroup()
+			else
+				P.ToggleProfil()
+			end
+		end,
+		-- Infobulle qui suit le mode (Polypode 2.19.0 : fonction acceptée), sinon liste fixe.
+		tooltip = P.TITLE_TOOLTIP_FUNCTION and TooltipLines or TooltipLines(),
 		onCreate = function(button)
 			P.ui.profilButton = button
 		end,
