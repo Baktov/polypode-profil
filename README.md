@@ -174,8 +174,11 @@ Pour un addon **sans export** (ni chaîne, ni gestion de profils) : dans **Nouve
 
 Le jeu ne donne pas la liste des réglages d'un addon. Profil prend donc les tables dont le nom
 commence par le nom du dossier de l'addon (`EllesmereTargetMarkers` → `EllesmereTargetMarkersDB`),
-sans fenêtre ni code. L'infobulle du profil liste les tables prises. Un addon qui nomme ses
-réglages autrement n'est pas trouvé.
+sans fenêtre ni code. Pour un nom de dossier de 3 lettres (`WIM`), la table doit l'écrire tel quel,
+suivi d'un chiffre, d'un `_` ou d'une majuscule (`WIM3_Data`). Les historiques, caches et journaux
+(nom contenant `History`, `Cache`, `DebugLog` ou `Snapshot`) sont laissés de côté : ce ne sont pas
+des réglages, et l'historique des messages de WIM serait trop gros. L'infobulle du profil liste les
+tables prises. Un addon qui nomme ses réglages autrement n'est pas trouvé.
 
 Le profil est rangé sous le personnage joué. Un addon aux réglages trop volumineux (plus de 512 Ko)
 est refusé : passez alors par son propre export.
@@ -445,6 +448,8 @@ other language).*
 ---
 
 ## Version
+
+`3.20.2` : réglages d'un addon : les addons au nom de 3 lettres (WIM) apparaissent dans la liste ; historiques, caches et journaux laissés de côté.
 
 `3.20.1` : allemand : guillemets » « à la place de „ “, absents des polices du jeu.
 

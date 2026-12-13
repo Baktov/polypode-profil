@@ -33,7 +33,13 @@ local HEADER = "Polypode variables v2"
 -- Au-delà, la chaîne ferait ramer la zone de texte et la synchro entre clients.
 local MAX_TEXT = 512 * 1024
 -- Nom de dossier normalisé plus court : ignoré (trop de globales lui correspondraient par hasard).
-local MIN_NAME = 4
+local MIN_NAME = 3
+-- Nom plus court que celui-ci (3 lettres, ex. WIM) : la globale doit l'écrire tel quel au début, suivi
+-- d'un chiffre, d'un « _ », d'une majuscule ou de rien (WIM3_Data oui, Wimble non).
+local STRICT_NAME = 4
+-- Tables d'historique, de cache ou de journal : pas des réglages, souvent volumineuses (historique des
+-- messages de WIM). Écartées de la capture (motifs cherchés dans le nom en minuscules).
+local SKIPPED_TABLES = { "history", "cache", "debuglog", "snapshot" }
 -- Nombre de valeurs parcourues au plus pour vérifier une table (au-delà : écartée, trop grosse).
 local MAX_NODES = 200000
 
@@ -131,13 +137,24 @@ local function LoadedAddons()
 	return byName, lengths
 end
 
+-- Vrai si un nom court (moins de STRICT_NAME) est bien écrit tel quel au début de la globale et suivi
+-- d'une frontière (chiffre, « _ », majuscule ou fin) : évite les mots qui commencent par hasard pareil.
+local function ShortNameMatches(name, key)
+	if name:sub(1, #key):lower() ~= key then
+		return false
+	end
+	local nextChar = name:sub(#key + 1, #key + 1)
+	return nextChar == "" or nextChar:match("[%d_%u]") ~= nil
+end
+
 -- Addon auquel revient une globale (nom le plus long qui en est le début), ou nil.
 local function OwnerOf(name, byName, lengths)
 	local key = Normalize(name)
 	for _, length in ipairs(lengths) do
 		if length <= #key then
-			local addon = byName[key:sub(1, length)]
-			if addon then
+			local prefix = key:sub(1, length)
+			local addon = byName[prefix]
+			if addon and (length >= STRICT_NAME or ShortNameMatches(name, prefix)) then
 				return addon
 			end
 		end
@@ -145,14 +162,26 @@ local function OwnerOf(name, byName, lengths)
 	return nil
 end
 
+-- Vrai si la table est un historique, un cache ou un journal (SKIPPED_TABLES) : pas capturée.
+local function IsSkippedTable(name)
+	local lower = name:lower()
+	for _, pattern in ipairs(SKIPPED_TABLES) do
+		if lower:find(pattern, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
 -- Tables de réglages de chaque addon chargé : { [dossier] = { noms triés } } (un seul passage sur
--- les globales). Seules les tables simples (IsPlainTable) sont gardées.
+-- les globales). Seules les tables simples (IsPlainTable) sont gardées, hors historiques, caches et
+-- journaux (IsSkippedTable).
 local function SettingsTables()
 	local byName, lengths = LoadedAddons()
 	local result = {}
 	for name, value in pairs(_G) do
 		if type(value) == "table" and type(name) == "string" and name:match("^[%a_][%w_]*$") then
-			local addon = OwnerOf(name, byName, lengths)
+			local addon = not IsSkippedTable(name) and OwnerOf(name, byName, lengths)
 			if addon and IsPlainTable(value) then
 				result[addon] = result[addon] or {}
 				table.insert(result[addon], name)

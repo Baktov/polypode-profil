@@ -165,8 +165,11 @@ Blizzard). Picking one captures its settings as they are:
 
 The game does not give the list of an addon's settings. Profiles therefore takes the tables whose
 name starts with the addon's folder name (`EllesmereTargetMarkers` → `EllesmereTargetMarkersDB`),
-with no window or code. The profile tooltip lists the tables taken. An addon that names its
-settings differently is not found.
+with no window or code. For a 3-letter folder name (`WIM`), the table must spell it exactly,
+followed by a digit, a `_` or a capital letter (`WIM3_Data`). Histories, caches and logs (name
+containing `History`, `Cache`, `DebugLog` or `Snapshot`) are left out: they are not settings, and
+WIM's message history would be too large. The profile tooltip lists the tables taken. An addon that
+names its settings differently is not found.
 
 The profile is filed under the current character. An addon with settings that are too large (over
 512 KB) is refused: use its own export instead.
