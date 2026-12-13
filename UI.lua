@@ -144,6 +144,13 @@ local function UpdateEditorHeader()
 	end
 	editor.header:SetText(header)
 	saveButton:SetEnabled(not profile)
+	-- En rouge dès qu'un nouveau profil a une chaîne (capturée ou collée) : ne pas oublier de
+	-- l'enregistrer (3.20.2).
+	local pending = not profile and size > 0
+	if saveButton.pending ~= pending then
+		saveButton.pending = pending
+		saveButton:SetText(pending and ("|cffff5555" .. L["Enregistrer"] .. "|r") or L["Enregistrer"])
+	end
 	duplicateButton:SetEnabled(profile ~= nil)
 	deleteButton:SetEnabled(profile ~= nil)
 end

@@ -449,7 +449,7 @@ other language).*
 
 ## Version
 
-`3.20.2` : réglages d'un addon : les addons au nom de 3 lettres (WIM) apparaissent dans la liste ; historiques, caches et journaux laissés de côté.
+`3.20.2` : réglages d'un addon : les addons au nom de 3 lettres (WIM) apparaissent dans la liste ; historiques, caches et journaux laissés de côté. Le bouton « Enregistrer » passe au rouge dès qu'un nouveau profil a une chaîne (capturée ou collée), pour ne pas oublier de l'enregistrer.
 
 `3.20.1` : allemand : guillemets » « à la place de „ “, absents des polices du jeu.
 
