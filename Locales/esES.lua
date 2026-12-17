@@ -39,6 +39,9 @@ P.AddTranslations(ns.L, "esES", {
 	["%d addon(s)"] = "%d addon(s)",
 	["%d message(s) Discord"] = "%d mensaje(s) de Discord",
 	["Copier chaque message à part dans Discord"] = "Copiar cada mensaje por separado en Discord",
+	["Pour le site Histoire (page publique temporaire)"] = "Para el sitio Historia (página pública temporal)",
+	["Partage d'addons pour le site (%s)"] = "Compartir addons para el sitio (%s)",
+	["À coller sur la page « Partager mes addons » du site Histoire"] = "Para pegar en la página «Compartir mis addons» del sitio Historia",
 	-- Barres.lua
 	["Monture favorite aléatoire"] = "Montura favorita aleatoria",
 	["Barres d'action indisponibles."] = "Barras de acción no disponibles.",

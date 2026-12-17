@@ -555,6 +555,9 @@ local CAPTURES = {
 		menu:CreateButton(L["Format détaillé (description et lien)"], function()
 			Run(done, true, ns.ExportAddonShare, true)
 		end)
+		menu:CreateButton(L["Pour le site Histoire (page publique temporaire)"], function()
+			Run(done, true, ns.ExportAddonShareSite)
+		end)
 	end,
 	simpleaddonmanager = function(menu, done)
 		local names = ns.GetSAMProfiles()

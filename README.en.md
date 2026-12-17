@@ -313,6 +313,8 @@ Captures read the string directly in game, without going through the clipboard:
   (Ace3...) are counted, not listed. A text longer than 1,900 characters is split into messages,
   separated by a "===== Message n/N =====" line: copy each message separately, without that
   line. Nothing is applied: manual copy (Select all, Ctrl+C).
+  **For the History site**: string to paste on the "Share my addons" page of the Polypode History
+  site, which turns it into a temporary public page (a link to give in Discord, with a preview).
 - Simple Addon Manager: a menu lists its profiles; each one is captured by Simple Addon Manager's
   own export (the string of its "Export" button, dependent profiles included). "All profiles" saves
   them all at once, one Polypode profile each. Simple Addon Manager must be loaded.

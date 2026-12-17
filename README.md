@@ -332,6 +332,8 @@ Les captures relèvent la chaîne directement en jeu, sans passer par le presse-
   bibliothèques (Ace3...) sont comptées, pas listées. Un texte de plus de 1 900 caractères est
   découpé en messages, séparés par une ligne « ===== Message n/N ===== » : copier chaque message
   à part, sans cette ligne. Rien n'est appliqué : copie manuelle (Tout sélectionner, Ctrl+C).
+  **Pour le site Histoire** : chaîne à coller sur la page « Partager mes addons » du site Polypode
+  Histoire, qui en fait une page publique temporaire (lien à donner dans Discord, avec un aperçu).
 - Simple Addon Manager : un menu liste ses profils ; chacun est capturé par l'export de Simple
   Addon Manager lui-même (la chaîne de son bouton « Exporter », profils dépendants compris).
   « Tous les profils » les enregistre tous d'un coup, un profil Polypode chacun. Simple Addon
@@ -457,6 +459,8 @@ other language).*
 ---
 
 ## Version
+
+`3.22.0` : partage d'addons : troisième format, « Pour le site Histoire », chaîne à coller sur la page « Partager mes addons » du site, qui en fait une page publique temporaire.
 
 `3.21.0` : nouveau genre « Partage d'addons (Discord) » : liste des addons cochés pour le personnage, par catégorie, en format court ou détaillé (version, description, lien CurseForge / Wago), découpée en messages Discord.
 

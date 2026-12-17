@@ -273,9 +273,55 @@ function ns.ExportAddonShare(detailed)
 	return Messages(lines), name
 end
 
--- Infobulle : nombre de lignes d'addons et de messages.
+-- CHAÎNE POUR LE SITE HISTOIRE (3.22.0), à coller sur sa page « Partager mes addons », qui en fait
+-- une page publique temporaire. Format propre, relu par le site (jamais traduit) :
+--   Polypode partage addons v1
+--   personnage=<nom>   jeu=<Retail 12.1.7>   langue=<frFR>   bibliotheques=<n>
+--   a=<dossier>;<titre>;<version>;<catégorie>;<genre du lien>;<n° ou adresse>;<modules>;<description>
+-- Champs encodés %XX pour % ; | et retours à la ligne (SiteEnc). Regroupement strict (comme le
+-- format détaillé), description entière.
+local SITE_HEADER = "Polypode partage addons v1"
+
+local function SiteEnc(value)
+	return (tostring(value or ""):gsub("[%%;|\r\n]", function(c)
+		return string.format("%%%02X", c:byte())
+	end))
+end
+
+function ns.ExportAddonShareSite()
+	local entries, libraries = ns.CollectAddonShare(false)
+	if not entries then
+		return nil, L["Liste des addons illisible sur ce client."]
+	elseif #entries == 0 then
+		return nil, L["Aucun addon coché pour ce personnage."]
+	end
+	local lines = {
+		SITE_HEADER,
+		"personnage=" .. SiteEnc(UnitName("player") or "?"),
+		"jeu=" .. SiteEnc(GameLabel()),
+		"langue=" .. SiteEnc(GetLocale and GetLocale() or ""),
+		"bibliotheques=" .. libraries,
+	}
+	for _, entry in ipairs(entries) do
+		local link = entry.linkKind == "web" and entry.link or entry.linkID
+		lines[#lines + 1] = "a=" .. table.concat({
+			SiteEnc(entry.name), SiteEnc(entry.title), SiteEnc(entry.version), SiteEnc(entry.category),
+			SiteEnc(entry.linkKind), SiteEnc(link), tostring(entry.modules), SiteEnc(entry.notes),
+		}, ";")
+	end
+	return table.concat(lines, "\n"), L["Partage d'addons pour le site (%s)"]:format(date(L["%d/%m/%Y"]))
+end
+
+-- Infobulle : nombre de lignes d'addons et de messages (texte Discord), ou d'addons (chaîne du site).
 function ns.AddonShareDetails(text)
 	text = tostring(text or "")
+	if text:find("^%s*" .. SITE_HEADER) then
+		local count = 0
+		for _ in text:gmatch("\na=") do
+			count = count + 1
+		end
+		return { L["%d addon(s)"]:format(count), L["À coller sur la page « Partager mes addons » du site Histoire"] }
+	end
 	local addons, messages = 0, 0
 	for line in text:gmatch("[^\n]+") do
 		if line:find("^%- %*%*") then
