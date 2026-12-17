@@ -334,6 +334,10 @@ Les captures relèvent la chaîne directement en jeu, sans passer par le presse-
   à part, sans cette ligne. Rien n'est appliqué : copie manuelle (Tout sélectionner, Ctrl+C).
   **Pour le site Histoire** : chaîne à coller sur la page « Partager mes addons » du site Polypode
   Histoire, qui en fait une page publique temporaire (lien à donner dans Discord, avec un aperçu).
+  **Envoyer au site Histoire** (essai, réservé pour l'instant au développeur ; Polypode Histoire 1.37.0
+  ou plus) : la même liste est confiée à Polypode Histoire, puis envoyée au site avec le journal
+  par l'utilitaire d'envoi, au prochain `/reload` ou à la fermeture du jeu ; elle apparaît dans
+  « Listes reçues de l'addon » de la page « Partager mes addons ».
 - Simple Addon Manager : un menu liste ses profils ; chacun est capturé par l'export de Simple
   Addon Manager lui-même (la chaîne de son bouton « Exporter », profils dépendants compris).
   « Tous les profils » les enregistre tous d'un coup, un profil Polypode chacun. Simple Addon
@@ -459,6 +463,8 @@ other language).*
 ---
 
 ## Version
+
+`3.23.0` : partage d'addons : bouton « Envoyer au site Histoire » (essai, réservé pour l'instant au développeur) : la liste est confiée à Polypode Histoire et arrive sur le site avec le journal, sans copier-coller.
 
 `3.22.0` : partage d'addons : troisième format, « Pour le site Histoire », chaîne à coller sur la page « Partager mes addons » du site, qui en fait une page publique temporaire.
 

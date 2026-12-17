@@ -41,6 +41,9 @@ P.AddTranslations(ns.L, "deDE", {
 	["Copier chaque message à part dans Discord"] = "Jede Nachricht einzeln in Discord kopieren",
 	["Pour le site Histoire (page publique temporaire)"] = "Für die Chronik-Website (zeitlich begrenzte öffentliche Seite)",
 	["Partage d'addons pour le site (%s)"] = "Addons teilen für die Website (%s)",
+	["Envoyer au site Histoire"] = "An die Chronik-Website senden",
+	["Liste confiée à Polypode Histoire : sur le site au prochain /reload ou à la fermeture du jeu."] = "Liste an Polypode Chronik übergeben: nach dem nächsten /reload oder beim Schließen des Spiels auf der Website.",
+	["Polypode Histoire n'a pas pu garder la liste (addon absent ou trop ancien)."] = "Polypode Chronik konnte die Liste nicht speichern (Addon fehlt oder ist zu alt).",
 	["À coller sur la page « Partager mes addons » du site Histoire"] = "Auf der Seite »Meine Addons teilen« der Chronik-Website einfügen",
 	-- Barres.lua
 	["Monture favorite aléatoire"] = "Zufälliges Lieblingsreittier",

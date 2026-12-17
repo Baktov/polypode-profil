@@ -315,6 +315,10 @@ Captures read the string directly in game, without going through the clipboard:
   line. Nothing is applied: manual copy (Select all, Ctrl+C).
   **For the History site**: string to paste on the "Share my addons" page of the Polypode History
   site, which turns it into a temporary public page (a link to give in Discord, with a preview).
+  **Send to the History site** (trial, reserved for the developer for now; Polypode History 1.37.0
+  or later): the same list is handed to Polypode History, then sent to the site with the journal
+  by the upload utility, after the next `/reload` or when the game closes; it shows up under
+  "Lists received from the addon" on the "Share my addons" page.
 - Simple Addon Manager: a menu lists its profiles; each one is captured by Simple Addon Manager's
   own export (the string of its "Export" button, dependent profiles included). "All profiles" saves
   them all at once, one Polypode profile each. Simple Addon Manager must be loaded.

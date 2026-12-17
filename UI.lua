@@ -558,6 +558,13 @@ local CAPTURES = {
 		menu:CreateButton(L["Pour le site Histoire (page publique temporaire)"], function()
 			Run(done, true, ns.ExportAddonShareSite)
 		end)
+		-- Envoi automatique par Polypode Histoire (Partage.lua) : pas de nouveau profil.
+		if ns.CanSendAddonShareToSite() then
+			menu:CreateDivider()
+			menu:CreateButton(L["Envoyer au site Histoire"], function()
+				Notify(ns.SendAddonShareToSite())
+			end)
+		end
 	end,
 	simpleaddonmanager = function(menu, done)
 		local names = ns.GetSAMProfiles()

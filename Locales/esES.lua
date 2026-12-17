@@ -41,6 +41,9 @@ P.AddTranslations(ns.L, "esES", {
 	["Copier chaque message à part dans Discord"] = "Copiar cada mensaje por separado en Discord",
 	["Pour le site Histoire (page publique temporaire)"] = "Para el sitio Historia (página pública temporal)",
 	["Partage d'addons pour le site (%s)"] = "Compartir addons para el sitio (%s)",
+	["Envoyer au site Histoire"] = "Enviar al sitio Historia",
+	["Liste confiée à Polypode Histoire : sur le site au prochain /reload ou à la fermeture du jeu."] = "Lista entregada a Polypode Historia: en el sitio tras el próximo /reload o al cerrar el juego.",
+	["Polypode Histoire n'a pas pu garder la liste (addon absent ou trop ancien)."] = "Polypode Historia no pudo guardar la lista (addon ausente o demasiado antiguo).",
 	["À coller sur la page « Partager mes addons » du site Histoire"] = "Para pegar en la página «Compartir mis addons» del sitio Historia",
 	-- Barres.lua
 	["Monture favorite aléatoire"] = "Montura favorita aleatoria",

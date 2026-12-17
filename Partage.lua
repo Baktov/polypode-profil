@@ -338,3 +338,39 @@ function ns.AddonShareDetails(text)
 	details[#details + 1] = L["Copier chaque message à part dans Discord"]
 	return details
 end
+
+-- ENVOI AU SITE HISTOIRE (3.23.0) : la chaîne du site confiée à Polypode Histoire
+-- (P.HistoireAddonShare, Histoire 1.37.0), qui la range dans son fichier de compte, envoyé au site
+-- par l'utilitaire d'envoi au prochain /reload ou à la fermeture du jeu. Réservé pour l'instant
+-- au BattleTag du développeur, reconnu par son empreinte (djb2 du BattleTag en minuscules) pour
+-- ne pas l'écrire en clair dans ce dépôt public.
+local SITE_SEND_TAGS = { [147605021] = true }
+
+local function TagPrint(tag)
+	local h = 5381
+	for i = 1, #tag do
+		h = (h * 33 + tag:byte(i)) % 4294967296
+	end
+	return h
+end
+
+function ns.CanSendAddonShareToSite()
+	local P = Polypode
+	if not (P and P.HistoireAddonShare and BNGetInfo) then
+		return false
+	end
+	local ok, _, battleTag = pcall(BNGetInfo)
+	return ok and type(battleTag) == "string" and SITE_SEND_TAGS[TagPrint(battleTag:lower())] or false
+end
+
+-- Renvoie le message à afficher.
+function ns.SendAddonShareToSite()
+	local text, reason = ns.ExportAddonShareSite()
+	if not text then
+		return reason
+	end
+	if Polypode and Polypode.HistoireAddonShare and Polypode.HistoireAddonShare(text) then
+		return L["Liste confiée à Polypode Histoire : sur le site au prochain /reload ou à la fermeture du jeu."]
+	end
+	return L["Polypode Histoire n'a pas pu garder la liste (addon absent ou trop ancien)."]
+end

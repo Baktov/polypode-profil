@@ -41,6 +41,9 @@ P.AddTranslations(ns.L, "enUS", {
 	["Copier chaque message à part dans Discord"] = "Copy each message separately into Discord",
 	["Pour le site Histoire (page publique temporaire)"] = "For the History site (temporary public page)",
 	["Partage d'addons pour le site (%s)"] = "Addon sharing for the site (%s)",
+	["Envoyer au site Histoire"] = "Send to the History site",
+	["Liste confiée à Polypode Histoire : sur le site au prochain /reload ou à la fermeture du jeu."] = "List handed to Polypode History: on the site after the next /reload or when the game closes.",
+	["Polypode Histoire n'a pas pu garder la liste (addon absent ou trop ancien)."] = "Polypode History could not keep the list (addon missing or too old).",
 	["À coller sur la page « Partager mes addons » du site Histoire"] = "To paste on the \"Share my addons\" page of the History site",
 	-- Barres.lua
 	["Monture favorite aléatoire"] = "Random favorite mount",
