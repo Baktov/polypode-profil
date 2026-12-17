@@ -235,7 +235,7 @@ The **New** button (bottom of the editor, or right-click on a character of the l
 menu of types, in three groups. In the menu as in the profile list, each type has a color, and
 types are sorted by color: **blue** for WoW's essential settings (Action bars, WoW options, Key
 bindings, Edit Mode), **green** for the other client settings (Transmogrification, Title, Macro,
-Equipment set, Chat windows, Addon list, Talents), **purple** for addons, **white** for "Other". An
+Equipment set, Chat windows, Addon list, Addon sharing, Talents), **purple** for addons, **white** for "Other". An
 addon not loaded on the current character does not show in the menu; in the list, its profiles'
 icon is greyed out (a click says so):
 
@@ -245,8 +245,8 @@ icon is greyed out (a click says so):
    The string is read
    in game; in the list, the icon in front of the profile applies it (transmogrification is tried
    on in the dressing room, or applied at the transmogrifier).
-2. **Capture / paste, then copy the string**: Edit Mode, Talents, MySlots, Other, Addon settings
-   (direct write).
+2. **Capture / paste, then copy the string**: Edit Mode, Talents, Addon sharing (Discord), MySlots,
+   Other, Addon settings (direct write).
    - Edit Mode, Talents: the string is read in game, then copied (Select all, Ctrl+C) into the
      game's import window. **Beta**: the profile's icon opens that import window already filled in
      (string and name, the part after the last "—"); all that is left is to click "Import". Edit
@@ -304,6 +304,15 @@ Captures read the string directly in game, without going through the clipboard:
   Applied, it enables / disables the addons of the list for the current character; those not in
   the list do not change, those missing from this PC are counted, and Polypode and Polypode
   Profiles are never disabled. Takes effect on reload.
+- Addon sharing (Discord): text ready to paste into Discord, with the addons enabled for the
+  current character, sorted by category (`## Category` of their `.toc`, in the game's language).
+  **Short format**: one line per category, modules and expansions grouped under the main addon
+  ("BigWigs (+21)"). **Detailed format**: one line per addon, with its version, its shortened
+  description and its link (CurseForge page if the `.toc` gives its number, otherwise Wago,
+  otherwise the author's site; link between `< >` so that Discord shows no preview). Libraries
+  (Ace3...) are counted, not listed. A text longer than 1,900 characters is split into messages,
+  separated by a "===== Message n/N =====" line: copy each message separately, without that
+  line. Nothing is applied: manual copy (Select all, Ctrl+C).
 - Simple Addon Manager: a menu lists its profiles; each one is captured by Simple Addon Manager's
   own export (the string of its "Export" button, dependent profiles included). "All profiles" saves
   them all at once, one Polypode profile each. Simple Addon Manager must be loaded.

@@ -77,6 +77,7 @@ ns.KINDS = {
 	{ key = "editmode", label = L["Mode Édition"], group = "copy", family = "essential" },
 	{ key = "talents", label = L["Talents"], group = "copy", family = "client" },
 	{ key = "myslots", label = "MySlots", group = "copy", family = "addon", prefix = true }, -- chaîne collée
+	{ key = "addonshare", label = L["Partage d'addons (Discord)"], group = "copy", family = "client" }, -- Partage.lua
 	{ key = "other", label = L["Autre"], group = "copy", family = "other" }, -- chaîne collée
 	-- Tout addon sans export : ses SavedVariables écrites directement (compte et personnage joué).
 	{ key = "addonvars", label = L["Réglages d'un addon (écriture directe)"], group = "copy", family = "addon" }, -- Variables.lua

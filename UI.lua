@@ -547,6 +547,15 @@ local CAPTURES = {
 			Run(done, false, ns.ExportAddons)
 		end)
 	end,
+	-- Texte Discord des addons cochés pour le personnage joué (Partage.lua), rangé sous lui.
+	addonshare = function(menu, done)
+		menu:CreateButton(L["Format court (une ligne par catégorie)"], function()
+			Run(done, true, ns.ExportAddonShare, false)
+		end)
+		menu:CreateButton(L["Format détaillé (description et lien)"], function()
+			Run(done, true, ns.ExportAddonShare, true)
+		end)
+	end,
 	simpleaddonmanager = function(menu, done)
 		local names = ns.GetSAMProfiles()
 		if #names == 0 then
@@ -1419,6 +1428,9 @@ local KIND_DETAILS = {
 	end,
 	addons = function(text)
 		return ns.AddonsDetails(text)
+	end,
+	addonshare = function(text)
+		return ns.AddonShareDetails(text)
 	end,
 }
 

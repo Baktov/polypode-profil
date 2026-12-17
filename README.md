@@ -246,7 +246,7 @@ menu des genres, en trois groupes. Dans le menu comme dans la liste des profils,
 une couleur, et les genres sont triés par couleur : **bleu** pour les réglages essentiels de WoW
 (Barres d'action, Options de WoW, Raccourcis clavier, Mode Édition), **vert** pour les autres
 réglages du client (Transmogrification, Titre, Macro, Ensemble d'équipement, Fenêtres de
-discussion, Liste des addons, Talents), **violet** pour les addons, **blanc** pour « Autre ». Un
+discussion, Liste des addons, Partage d'addons, Talents), **violet** pour les addons, **blanc** pour « Autre ». Un
 addon qui n'est pas chargé sur le personnage joué n'apparaît pas dans le menu ; dans la liste,
 l'icône de ses profils est grisée (un clic le signale) :
 
@@ -256,8 +256,8 @@ l'icône de ses profils est grisée (un clic le signale) :
    TalentLoadoutManager, Naowh Forever [Forever]. La chaîne est relevée en jeu ; dans la liste, l'icône devant le profil
    l'applique (la transmogrification s'essaie dans la cabine d'essayage, ou s'applique chez le
    transmogrificateur).
-2. **Capturer / coller, puis copier la chaîne** : Mode Édition, Talents, MySlots, Autre, Réglages
-   d'un addon (écriture directe).
+2. **Capturer / coller, puis copier la chaîne** : Mode Édition, Talents, Partage d'addons (Discord),
+   MySlots, Autre, Réglages d'un addon (écriture directe).
    - Mode Édition, Talents : la chaîne est relevée en jeu, puis copiée (Tout sélectionner,
      Ctrl+C) dans la fenêtre d'import du jeu. **Bêta** : l'icône du profil ouvre cette fenêtre
      d'import déjà remplie (chaîne et nom, la partie après le dernier « — ») ; il reste à cliquer
@@ -323,6 +323,15 @@ Les captures relèvent la chaîne directement en jeu, sans passer par le presse-
   joué. Appliquée, elle active / désactive les addons de la liste pour le personnage joué ;
   ceux qui ne sont pas dans la liste ne changent pas, ceux absents de ce PC sont comptés, et
   Polypode et Polypode Profil ne sont jamais désactivés. Effet au rechargement.
+- Partage d'addons (Discord) : texte prêt à coller dans Discord, avec les addons cochés pour le
+  personnage joué, rangés par catégorie (`## Category` de leur `.toc`, dans la langue du jeu).
+  **Format court** : une ligne par catégorie, les modules et extensions regroupés sous l'addon
+  principal (« BigWigs (+21) »). **Format détaillé** : une ligne par addon, avec sa version, sa
+  description raccourcie et son lien (page CurseForge si le `.toc` donne son numéro, sinon Wago,
+  sinon le site de l'auteur ; lien entre `< >` pour que Discord n'affiche pas d'aperçu). Les
+  bibliothèques (Ace3...) sont comptées, pas listées. Un texte de plus de 1 900 caractères est
+  découpé en messages, séparés par une ligne « ===== Message n/N ===== » : copier chaque message
+  à part, sans cette ligne. Rien n'est appliqué : copie manuelle (Tout sélectionner, Ctrl+C).
 - Simple Addon Manager : un menu liste ses profils ; chacun est capturé par l'export de Simple
   Addon Manager lui-même (la chaîne de son bouton « Exporter », profils dépendants compris).
   « Tous les profils » les enregistre tous d'un coup, un profil Polypode chacun. Simple Addon
@@ -448,6 +457,8 @@ other language).*
 ---
 
 ## Version
+
+`3.21.0` : nouveau genre « Partage d'addons (Discord) » : liste des addons cochés pour le personnage, par catégorie, en format court ou détaillé (version, description, lien CurseForge / Wago), découpée en messages Discord.
 
 `3.20.2` : réglages d'un addon : les addons au nom de 3 lettres (WIM) apparaissent dans la liste ; historiques, caches et journaux laissés de côté. Le bouton « Enregistrer » passe au rouge dès qu'un nouveau profil a une chaîne (capturée ou collée), pour ne pas oublier de l'enregistrer.
 
