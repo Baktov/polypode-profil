@@ -27,7 +27,7 @@ local MAX_DEPTH = 40
 -- Tables relues, dans l'ordre de la chaîne. char = table par personnage (appliquée au personnage
 -- joué) ; skip = clés de données ou d'état interne, jamais capturées ; only = seules clés gardées.
 -- Laissées de côté en entier : données (PolypodeHistoireData, PolypodeHistoireChar, PolypodeSuiviData,
--- PolypodeSuiviScan, PolypodeSuiviQuests, PolypodeSuiviCamp, PolypodeMapSharedDB : dispositions
+-- PolypodeQuetesKeep, PolypodeSuiviScan, PolypodeSuiviQuests, PolypodeSuiviCamp, PolypodeMapSharedDB : dispositions
 -- partagées de Map, déjà synchronisées) et PolypodeSuiviGrid (réglages de la grille synchronisés et
 -- versionnés entre clients : une version ancienne réappliquée serait aussitôt remplacée).
 -- Un module qui ajoute une table ou une clé de données doit être reporté ici.
@@ -41,6 +41,7 @@ local SOURCES = {
 	{ var = "PolypodeMapDB", module = "Polypode_Map", char = true },
 	{ var = "PolypodePhotoDB", module = "Polypode_Photo", char = true },
 	{ var = "PolypodeProfilDB", module = "Polypode_Profil", only = { "window", "backupSelection" } },
+	{ var = "PolypodeQuetesDB", module = "Polypode_Quetes", char = true },
 	{ var = "PolypodeSuiviDB", module = "Polypode_Suivi", char = true, skip = { "dungeonEntries", "dynamicSeen",
 		"mailScan", "gridCollapsed" } },
 	{ var = "PolypodeTeleportDB", module = "Polypode_Teleport" },

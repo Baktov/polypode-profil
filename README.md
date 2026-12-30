@@ -128,7 +128,7 @@ Section à part, en tête du menu **Nouveau** et de la liste (libellé orange) :
 ses addons** capture en un profil les positions des fenêtres et les options de Polypode et de ses
 modules installés ; sous **Un seul addon**, chaque module chargé qui a des réglages se capture à
 part (profil « Polypode Map (date) »...). Modules : Data, Histoire, Map, Photo, Profils, Suivi,
-Téléports. Réglages pris : taille et place des fenêtres, barre d'équipe, carte, thème, placement des fenêtres, cases des panneaux... Les options
+Téléports, Quêtes. Réglages pris : taille et place des fenêtres, barre d'équipe, carte, thème, placement des fenêtres, cases des panneaux... Les options
 propres à un personnage sont celles du personnage joué. Les **données** ne sont pas prises :
 personnages, équipes, comptes, journal d'Histoire, relevés de Data et de Suivi, profils, dispositions
 partagées de la carte ; ni la grille de Suivi, déjà partagée entre vos clients.
@@ -464,6 +464,7 @@ other language).*
 
 ## Version
 
+`3.24.0` : les réglages de Polypode Quêtes (place et taille de la fenêtre, tri, groupes repliés, fond, bordure) sont sauvegardés et envoyés avec les autres.
 `3.23.1` : infobulles : plus de mots seuls sur leur ligne, les textes longs étaient coupés deux fois.
 `3.23.0` : partage d'addons : bouton « Envoyer au site Histoire » (essai, réservé pour l'instant au développeur) : la liste est confiée à Polypode Histoire et arrive sur le site avec le journal, sans copier-coller.
 

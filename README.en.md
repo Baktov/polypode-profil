@@ -120,7 +120,7 @@ A separate section, at the top of the **New** menu and of the list (orange label
 and its addons** captures in one profile the window positions and the options of Polypode and its
 installed modules; under **A single addon**, each loaded module with settings is captured on its
 own (profile "Polypode Map (date)"...). Modules: Data, History, Map, Photo, Profiles, Tracker,
-Teleports. Settings taken: size and place of the windows, team bar, map, theme, window placement, panel checkboxes... Character-specific options are
+Teleports, Quests. Settings taken: size and place of the windows, team bar, map, theme, window placement, panel checkboxes... Character-specific options are
 those of the current character. The **data** is not taken: characters, teams, accounts, History
 journal, Data and Tracker records, profiles, shared map layouts; nor the Tracker grid, already shared
 between your clients.
