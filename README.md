@@ -464,6 +464,7 @@ other language).*
 
 ## Version
 
+`3.23.1` : infobulles : plus de mots seuls sur leur ligne, les textes longs étaient coupés deux fois.
 `3.23.0` : partage d'addons : bouton « Envoyer au site Histoire » (essai, réservé pour l'instant au développeur) : la liste est confiée à Polypode Histoire et arrive sur le site avec le journal, sans copier-coller.
 
 `3.22.0` : partage d'addons : troisième format, « Pour le site Histoire », chaîne à coller sur la page « Partager mes addons » du site, qui en fait une page publique temporaire.

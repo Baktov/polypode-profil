@@ -1752,11 +1752,11 @@ local function ActionButton(row)
 		end
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:AddLine(self.action.title)
-		GameTooltip:AddLine(self.action.tooltip, 1, 1, 1, true)
+		GameTooltip:AddLine(self.action.tooltip, 1, 1, 1)
 		local data = self:GetParent().data
 		if not self.available and data and data.profile then
 			GameTooltip:AddLine(L["%s n'est pas chargé sur ce personnage."]:format(ns.KindLabel(data.profile.kind)),
-				1, 0.3, 0.3, true)
+				1, 0.3, 0.3)
 		end
 		ShowTooltip()
 	end)
@@ -1783,7 +1783,7 @@ local function SetTooltip(widget, title, text)
 	widget:HookScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:AddLine(title)
-		GameTooltip:AddLine(text, 1, 1, 1, true)
+		GameTooltip:AddLine(text, 1, 1, 1)
 		ShowTooltip()
 	end)
 	widget:HookScript("OnLeave", GameTooltip_Hide)
