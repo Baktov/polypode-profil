@@ -464,7 +464,7 @@ other language).*
 
 ## Version
 
-`3.24.0` : les réglages de Polypode Quêtes (place et taille de la fenêtre, tri, groupes repliés, fond, bordure) sont sauvegardés et envoyés avec les autres.
+`3.24.0` : les réglages de Polypode Quêtes (place et taille de la fenêtre, tri, groupes repliés, fond, bordure) sont sauvegardés et envoyés avec les autres. Déclaré pour Retail 12.1.7.
 `3.23.1` : infobulles : plus de mots seuls sur leur ligne, les textes longs étaient coupés deux fois.
 `3.23.0` : partage d'addons : bouton « Envoyer au site Histoire » (essai, réservé pour l'instant au développeur) : la liste est confiée à Polypode Histoire et arrive sur le site avec le journal, sans copier-coller.
 
